@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}主持控制台 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開控制台。</p>
+  <div id="host-ui" hidden>
+    <a class="btn ghost" href="/join/{{ code }}">我也要玩</a>
+    <p class="label">房號 <strong>{{ code }}</strong></p>
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-lg">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+    <button id="advance" class="btn big" type="button" disabled>下一步</button>
+    <p id="msg" class="error" role="alert"></p>
+
+    <section class="card">
+      <h2>已加入 <span id="count">0</span> 人</h2>
+      <ul id="players" class="chips"></ul>
+    </section>
+
+    <details class="card">
+      <summary>開大螢幕（電腦、電視、平板）</summary>
+      <p class="muted">用要當大螢幕的裝置掃這個，或打開下面的網址。</p>
+      <img class="qr small-qr" src="{{ url_for('pages.qr', code=code, kind='screen') }}" alt="大螢幕網址 QR code" width="200" height="200">
+      <p class="small"><a href="{{ screen_url }}" target="_blank" rel="noopener">{{ screen_url }}</a></p>
+    </details>
+    <details class="card">
+      <summary>玩家加入方式</summary>
+      <img class="qr small-qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="玩家加入 QR code" width="200" height="200">
+      <p class="small">{{ join_url }}</p>
+    </details>
+  </div>
+  <p id="sync-status" class="sync-status"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/pages/control.js') }}"></script>
+{% endblock %}

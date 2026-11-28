@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}加入派對 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <h1>加入派對</h1>
+  <p class="label">房號 <strong>{{ code }}</strong></p>
+  <form id="join-form" class="card">
+    <label for="nickname">你的暱稱</label>
+    <input id="nickname" name="nickname" maxlength="12" autocomplete="nickname" required>
+    <button class="btn big" type="submit">加入</button>
+  </form>
+  <p id="msg" class="error" role="alert"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/join.js') }}"></script>
+{% endblock %}

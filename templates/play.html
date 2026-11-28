@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}派對房 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <p class="label">嗨，<strong id="me">⋯</strong></p>
+  <p class="label">目前階段</p>
+  <p id="phase" class="phase-lg">讀取中⋯</p>
+  <p id="phase-progress" class="muted"></p>
+  <p class="muted">房間裡有 <span id="count">0</span> 人</p>
+  <p id="msg" class="error" role="alert"></p>
+  <p id="sync-status" class="sync-status"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/pages/play.js') }}"></script>
+{% endblock %}

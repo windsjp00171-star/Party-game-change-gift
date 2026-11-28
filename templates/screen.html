@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}大螢幕 · {{ code }}{% endblock %}
+{% block body_class %}screen{% endblock %}
+{% block content %}
+<main class="screen-layout" data-code="{{ code }}">
+  <section class="screen-main">
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-xl">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+    <p class="label">已加入 <span id="count">0</span> 人</p>
+    <ul id="players" class="chips"></ul>
+  </section>
+  <aside class="screen-side">
+    <img class="qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="掃描加入房間 {{ code }}" width="320" height="320">
+    <p class="code">{{ code }}</p>
+    <p class="muted small">{{ join_url }}</p>
+  </aside>
+  <p id="sync-status" class="sync-status"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/pages/screen.js') }}"></script>
+{% endblock %}

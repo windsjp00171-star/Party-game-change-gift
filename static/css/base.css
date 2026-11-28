@@ -1,0 +1,59 @@
+/* 里程碑 1 的極簡測試樣式：只求看得清楚，視覺打磨在里程碑 6。 */
+:root {
+  --bg: #1B4332;
+  --fg: #FFF8E7;
+  --muted: #CFE3D6;
+  --accent: #D7263D;
+  --gold: #F2C14E;
+  --card: rgba(255, 248, 231, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+a { color: var(--gold); }
+.wrap { max-width: 520px; margin: 0 auto; padding: 24px 16px 96px; }
+.card { background: var(--card); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.card h2 { margin: 0 0 8px; font-size: 20px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; min-width: 0; }
+label { display: block; margin-bottom: 6px; }
+input {
+  font: inherit; font-size: 20px; padding: 12px; border-radius: 10px; border: 0;
+  width: 100%; color: #222; background: #fff; letter-spacing: 0.05em;
+}
+.btn {
+  display: inline-block; font: inherit; font-weight: 700; color: var(--fg); background: var(--accent);
+  border: 0; border-radius: 12px; padding: 12px 20px; min-height: 48px; text-decoration: none; cursor: pointer;
+}
+.btn.big { width: 100%; font-size: 22px; padding: 18px; margin-top: 12px; }
+.btn.ghost { background: transparent; border: 2px solid var(--muted); float: right; padding: 6px 12px; min-height: 40px; font-size: 16px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.label { margin: 16px 0 4px; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; word-break: break-all; }
+.error { color: #FFB3C6; min-height: 1.5em; }
+.phase-lg { font-size: 40px; font-weight: 800; margin: 0; }
+.chips { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { background: var(--card); padding: 4px 12px; border-radius: 999px; }
+.qr { background: #fff; border-radius: 12px; padding: 8px; }
+.small-qr { width: 200px; height: 200px; }
+.sync-status {
+  position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 16px;
+  font-size: 13px; background: rgba(0, 0, 0, 0.45); color: var(--muted);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 大螢幕：字級加大，後排也看得到 */
+.screen .screen-layout { display: flex; flex-wrap: wrap; gap: 48px; padding: 48px; min-height: 100vh; align-items: center; }
+.screen .screen-main { flex: 1 1 480px; min-width: 0; font-size: 32px; }
+.screen .screen-side { flex: 0 1 360px; text-align: center; }
+.screen .phase-xl { font-size: clamp(56px, 9vw, 128px); font-weight: 800; margin: 0; line-height: 1.1; }
+.screen .qr { width: min(320px, 70vw); height: auto; }
+.screen .code { font-size: 64px; font-weight: 800; letter-spacing: 0.15em; margin: 8px 0; }
+.screen .chips li { font-size: 28px; }

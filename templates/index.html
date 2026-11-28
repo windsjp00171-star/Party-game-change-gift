@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="wrap">
+  <h1>派對房</h1>
+  <section class="card">
+    <h2>我是主持人</h2>
+    <p class="muted">用你的手機開房，這支手機就是主持控制台。</p>
+    <button id="create-room" class="btn big" type="button">開新派對</button>
+  </section>
+  <section class="card">
+    <h2>我要加入</h2>
+    <form id="join-form" class="row">
+      <label for="room-code" class="sr-only">房號</label>
+      <input id="room-code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters"
+             maxlength="6" placeholder="輸入 6 碼房號" required>
+      <button class="btn" type="submit">加入</button>
+    </form>
+  </section>
+  <p id="msg" class="error" role="alert"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/index.js') }}"></script>
+{% endblock %}

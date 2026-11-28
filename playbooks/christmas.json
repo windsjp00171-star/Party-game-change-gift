@@ -1,0 +1,11 @@
+{
+  "key": "christmas",
+  "name": "聖誕交換禮物",
+  "modules": [
+    {"module": "guess_who", "rounds": 8, "seconds": 20, "leaderboard_after": true},
+    {"module": "most_likely", "rounds": 6, "seconds": 15, "leaderboard_after": true},
+    {"module": "deal_cards"},
+    {"module": "gift_battle", "gift_mode": "classic", "card_window_seconds": 15, "last_chance_seconds": 30},
+    {"module": "awards", "vote_seconds": 15}
+  ]
+}
