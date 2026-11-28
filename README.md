@@ -1,4 +1,4 @@
-# 派對房 PartyRoom
+# 派對房 PartyRoom（暫名）
 
 聖誕交換禮物＋派對破冰遊戲房間。規格見 [`docs/SPEC.md`](docs/SPEC.md)，開發規範見 [`CLAUDE.md`](CLAUDE.md)。
 
@@ -82,3 +82,7 @@ cp .env.example .env      # 填入上面三個值，SECRET_KEY 隨便填一串�
 | POST | `/api/rooms/<code>/advance` | `X-Host-Token` | 推進一格，body `{"expected_index": n}`；重複呼叫不會跳兩格 |
 
 所有 POST 都要帶 Flask-WTF 的 `X-CSRFToken` header（頁面 `<meta name="csrf-token">`）。
+
+---
+
+作者 EMMARK 的其他作品與履歷：[作品集](https://windsjp00171-star.github.io/CLAUDE-DESIGN/)
