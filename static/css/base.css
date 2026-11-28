@@ -221,3 +221,68 @@ h1 { font-size: 28px; margin: 8px 0 12px; }
 .lock-note { color: var(--gold); font-weight: 700; margin: 4px 0 8px; }
 .ok { color: #B8F0D6; font-weight: 700; }
 .wrap > .btn.ghost + .btn.ghost { margin-right: 8px; }
+
+/* ---------- 里程碑 4：交換禮物大戰 ---------- */
+.mini-title { font-size: 16px; color: var(--muted); margin: 20px 0 8px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 18px 16px; }
+.wall-tag {
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 8px 12px;
+  background: #E9D7BE; color: #8A7560; border: 3px dashed #8A7560; border-radius: 10px 10px 10px 34px;
+  transform: rotate(-1.5deg); transition: transform 0.4s cubic-bezier(.3,1.8,.5,1);
+}
+.wall-tag:nth-child(3n) { transform: rotate(2deg); }
+.wall-tag:nth-child(3n+1) { transform: rotate(-2.5deg); }
+.wall-tag.opened { background: #C9A27A; color: #3A2A1A; border: 0; box-shadow: 0 8px 14px rgba(0,0,0,0.35); }
+.wall-tag.opened.kind-heaven { background: var(--gold); }
+.wall-tag.opened.kind-hell { background: #222; color: var(--fg); }
+.wall-tag.kind-heaven:not(.opened) { border-color: #B98A1E; }
+.wall-tag.kind-hell:not(.opened) { border-color: #222; }
+.wall-tag.locked { box-shadow: 0 0 0 4px var(--gold), 0 0 22px rgba(242,193,78,0.6); }
+.wall-tag.current { transform: scale(1.1) rotate(1deg); z-index: 1; box-shadow: 0 0 0 4px var(--accent), 0 14px 24px rgba(0,0,0,0.5); }
+.wall-number { font-size: 44px; font-weight: 800; line-height: 1; }
+.wall-holder { font-size: 17px; font-weight: 700; }
+.wall-badge { font-size: 13px; font-weight: 700; margin-top: 2px; }
+.wall-tag.compact { padding: 6px 4px 8px; }
+.wall-tag.compact .wall-number { font-size: 28px; }
+.wall-tag.compact .wall-holder { font-size: 14px; }
+#host-battle .wall { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; margin-top: 12px; }
+
+.screen .screen-battle { flex: 1 1 100%; min-width: 0; }
+.battle-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+.battle-meta { font-size: 34px; font-weight: 800; color: var(--gold); margin: 0; }
+.battle-next { font-size: 26px; color: var(--muted); margin: 0; }
+.screen .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 22px; }
+.screen .wall-number { font-size: 60px; }
+.screen .wall-holder { font-size: 24px; }
+.screen .wall-badge { font-size: 18px; }
+.card-counts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.count-chip { background: rgba(255,248,231,0.12); padding: 6px 14px; border-radius: 999px; font-size: 18px; }
+.screen .count-chip { font-size: 26px; }
+
+.number-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+.number-btn {
+  font: inherit; font-size: 30px; font-weight: 800; min-height: 72px; border: 0; border-radius: 10px 10px 10px 26px;
+  background: #C9A27A; color: #3A2A1A; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+}
+.number-btn.small { font-size: 16px; min-height: 48px; padding: 4px 8px; border-radius: 10px; }
+.number-btn.picked { box-shadow: 0 0 0 4px var(--gold), 0 5px 0 rgba(0,0,0,0.3); }
+.number-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+.number-btn:disabled { opacity: 0.5; }
+
+.my-cards { display: grid; gap: 10px; }
+.item-card { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; color: #3A2A1A; background: var(--fg); }
+.item-icon { grid-row: span 2; font-size: 32px; }
+.item-name { font-weight: 800; font-size: 19px; }
+.item-help { font-size: 14px; color: #6B5440; }
+.item-card.card-steal, .play-card.card-steal { background: #FFD4D9; }
+.item-card.card-shield, .play-card.card-shield { background: #FCE9B5; }
+.item-card.card-swap, .play-card.card-swap { background: #FFE0EA; }
+.item-card.card-push, .play-card.card-push { background: #D9D9D9; }
+.card-panel { display: grid; gap: 12px; }
+.play-card { color: #3A2A1A; border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 0 4px var(--gold), 0 0 30px rgba(242,193,78,0.5); animation: pop-in 0.4s cubic-bezier(.3,1.8,.5,1); }
+.play-title { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.play-summary { margin: 0 0 6px; font-weight: 700; }
+.choice-row { margin-bottom: 8px; }
+.choice-row .small { color: #6B5440; margin: 4px 0; }
+.gift-tag.locked { box-shadow: 0 0 0 4px var(--gold), 0 8px 16px rgba(0,0,0,0.35); }
+@media (prefers-reduced-motion: reduce) { .play-card { animation: none; } }

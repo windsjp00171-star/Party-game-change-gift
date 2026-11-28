@@ -33,6 +33,10 @@ def _defaults(table):
         base.update(avatar=None, signature_strokes=None, score=0, last_seen_at=None, onboarded_at=None)
     if table == "prompts":
         base.update(status="pending", context=None, owner_player_id=None, source_answer_id=None)
+    if table == "cards":
+        base.update(used_at=None)
+    if table == "gift_events":
+        base.update(data={})
     if table == "gifts":
         base.update(kind="normal", holder_player_id=None, opened=False, times_stolen=0, shielded=False)
     return base

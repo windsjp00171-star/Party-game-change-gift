@@ -4,17 +4,9 @@
 這裡只算出「下一步的 phase 與 phase_data」以及「推進成功後要做的事」（例如計分），
 真正的寫入、防重複推進由 engine/rooms.py 的 advance 負責。
 """
-from dataclasses import dataclass
-from typing import Callable
-
 from engine import games, playbook
-
-
-@dataclass
-class Plan:
-    phase: str
-    phase_data: dict
-    after: Callable[[dict], None] | None = None  # 推進成功後執行一次（拿到推進後的 room）
+from engine.games import gift_battle
+from engine.plan import Plan  # noqa: F401  （其他模組沿用 flow.Plan）
 
 
 def _base(idx: int) -> dict:
@@ -26,10 +18,21 @@ def enter_phase(room: dict, idx: int, players: list[dict]) -> Plan:
     phase = seq[idx]
     if games.is_quiz(phase):
         return Plan(phase, games.enter(room, phase, _base(idx), players))
+    if phase == "deal_cards":
+        return Plan(phase, _base(idx), after=lambda r: gift_battle.deal_cards(r, players))
+    if phase == gift_battle.MODULE:
+        plan = gift_battle.enter(room, _base(idx), players)
+        if not _has_cards(room):  # 劇本沒有發卡階段時，進交換禮物前補發
+            plan.after = lambda r: gift_battle.deal_cards(r, players)
+        return plan
     return Plan(phase, _base(idx))
 
 
-def plan_next(room: dict, players: list[dict]) -> Plan | None:
+def _has_cards(room: dict) -> bool:
+    return "deal_cards" in playbook.phases(room["script"])
+
+
+def plan_next(room: dict, players: list[dict], trigger: str = "host") -> Plan | None:
     seq = playbook.phases(room["script"])
     data = room.get("phase_data") or {}
     idx = int(data.get("idx", 0))
@@ -48,17 +51,33 @@ def plan_next(room: dict, players: list[dict]) -> Plan | None:
             return Plan(phase, games.start_prompt(room, phase, _base(idx), prompts, data["prompt_no"] + 1))
         # 最後一題揭曉完、或沒有題目：往下一個階段
 
+    if phase == gift_battle.MODULE:
+        result = gift_battle.plan_next(room, players, trigger)
+        if result == gift_battle.BLOCKED:
+            return None
+        if result != gift_battle.LEAVE:
+            return result
+
     if idx >= len(seq) - 1:
         return None
     return enter_phase(room, idx + 1, players)
 
 
-def host_action(room: dict) -> str | None:
-    """主持人主按鈕上要寫什麼。None 代表沒有下一步了。"""
+def host_action(room: dict, players: list[dict] | None = None) -> tuple[str | None, bool]:
+    """主持人主按鈕上要寫什麼、現在能不能按。(None, …) 代表沒有下一步了。"""
     seq = playbook.phases(room["script"])
     data = room.get("phase_data") or {}
     idx = int(data.get("idx", 0))
     phase = room["phase"]
+    if phase == gift_battle.MODULE:
+        label, ready = gift_battle.host_action(room, players)
+        if label:
+            return label, ready
+    label = _host_action_label(room, seq, data, idx, phase)
+    return label, label is not None
+
+
+def _host_action_label(room, seq, data, idx, phase) -> str | None:
     if games.is_quiz(phase):
         step = data.get("step")
         if step == "asking":

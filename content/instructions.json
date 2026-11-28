@@ -4,7 +4,7 @@
     "key：階段 或 階段.小步驟（例如 gift_battle.card_window）；找不到就用 _default。",
     "身分：screen（大螢幕）、host（主持人）、author（這題答案的作者）、actor（輪到的人）、onboarding（還沒完成入場的人）、player（其他玩家）。",
     "找不到某個身分的文字時，玩家類身分會退回 player。",
-    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{next_action} 主持人主按鈕上的字、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數、{question} 題目、{prompt_no}／{prompt_count} 第幾題／共幾題、{answer} 答案作者（只在揭曉時有值）、{winners} 得票最高的人（只在揭曉時有值）。",
+    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{next_action} 主持人主按鈕上的字、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數、{question} 題目、{prompt_no}／{prompt_count} 第幾題／共幾題、{answer} 答案作者（只在揭曉時有值）、{winners} 得票最高的人（只在揭曉時有值）、{round} 交換禮物的回合名稱、{result} 出卡結果。",
     "倒數秒數不用寫在文字裡，畫面會自動顯示。"
   ],
   "_default": {
@@ -149,6 +149,20 @@
       "detail": "看看你現在第幾名"
     }
   },
+  "deal_cards": {
+    "screen": {
+      "title": "發道具卡！",
+      "detail": "每人一張，前 3 名多一張搶奪卡。看看手機拿到什麼"
+    },
+    "host": {
+      "title": "發道具卡",
+      "detail": "大家看完自己的卡後，按「{next_action}」"
+    },
+    "player": {
+      "title": "你拿到的道具卡",
+      "detail": "交換禮物時，出卡時間一到就能用"
+    }
+  },
   "gift_battle.picking": {
     "screen": {
       "title": "輪到 {actor} 拆禮物！",
@@ -156,7 +170,7 @@
     },
     "host": {
       "title": "輪到 {actor}",
-      "detail": "等 {actor} 拆開後按「已拆」"
+      "detail": "等 {actor} 在手機上選號碼；他不方便的話，在下方幫他代選"
     },
     "actor": {
       "title": "輪到你了！",
@@ -165,6 +179,24 @@
     "player": {
       "title": "{actor} 正在選禮物",
       "detail": "等他拆開，準備好你的道具卡"
+    }
+  },
+  "gift_battle.opening": {
+    "screen": {
+      "title": "{actor} 選了 {gift} 號！",
+      "detail": "去桌上拿起來，當眾拆開"
+    },
+    "host": {
+      "title": "{actor} 選了 {gift} 號",
+      "detail": "拆開後按「{next_action}」"
+    },
+    "actor": {
+      "title": "去拿 {gift} 號！",
+      "detail": "拿起來當眾拆開，拆好了主持人會按「已拆」"
+    },
+    "player": {
+      "title": "{actor} 拿了 {gift} 號",
+      "detail": "看他拆出什麼，準備好你的道具卡"
     }
   },
   "gift_battle.card_window": {
@@ -187,16 +219,16 @@
   },
   "gift_battle.resolving": {
     "screen": {
-      "title": "請照螢幕交換禮物",
-      "detail": "交換好之後，主持人按「下一位」"
+      "title": "{result}",
+      "detail": "請照螢幕交換實體禮物"
     },
     "host": {
-      "title": "確認大家換好禮物",
-      "detail": "換好後按「下一位」"
+      "title": "請大家照螢幕交換禮物",
+      "detail": "換好後按「{next_action}」"
     },
     "player": {
-      "title": "照大螢幕交換禮物",
-      "detail": "看看你手上現在是幾號"
+      "title": "{result}",
+      "detail": "照大螢幕交換禮物，看看你手上現在是幾號"
     }
   },
   "gift_battle.last_chance": {
@@ -211,6 +243,34 @@
     "player": {
       "title": "最後機會！",
       "detail": "手上還有卡就趁現在出"
+    }
+  },
+  "gift_battle.done": {
+    "screen": {
+      "title": "交換結束！",
+      "detail": "每個人手上的禮物就是你的了 🎁"
+    },
+    "host": {
+      "title": "交換結束",
+      "detail": "按「{next_action}」"
+    },
+    "player": {
+      "title": "交換結束！",
+      "detail": "看看你最後拿到幾號"
+    }
+  },
+  "gift_battle.empty": {
+    "screen": {
+      "title": "交換禮物大戰",
+      "detail": "沒有禮物可以交換"
+    },
+    "host": {
+      "title": "沒有禮物",
+      "detail": "沒有人拿到禮物號碼。按「{next_action}」跳過"
+    },
+    "player": {
+      "title": "交換禮物大戰",
+      "detail": "沒有禮物可以交換"
     }
   },
   "ended": {

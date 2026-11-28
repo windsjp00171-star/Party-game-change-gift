@@ -2,6 +2,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from engine import games, lobby, rooms, settings
+from engine.games import gift_battle
 from engine.state import build_state
 from routes.decorators import host_required, player_optional, player_required, room_required
 
@@ -90,6 +91,55 @@ def save_settings(code):
     """主持人自訂題目／題數／秒數／玩法。只改有送來的欄位，已開始使用的項目會被拒絕。"""
     room = settings.update(g.room, request.get_json(silent=True))
     return jsonify(settings.view(room))
+
+
+# ---------- 交換禮物大戰 ----------
+# 這些動作都帶畫面上看到的 step_no：兩個人同時出卡，只有最先送到的那張生效。
+
+def _battle_reply(room, moved: bool, player=None):
+    return jsonify(done=moved, state=build_state(room, player))
+
+
+@bp.post("/rooms/<code>/gift/pick")
+@player_required
+def gift_pick(code):
+    """輪到的人選一份禮物。"""
+    body = request.get_json(silent=True) or {}
+    room, moved = rooms.transition(
+        g.room, _expected_step(body), lambda r: gift_battle.plan_pick(r, body.get("number"), by_player=g.player)
+    )
+    return _battle_reply(room, moved, g.player)
+
+
+@bp.post("/rooms/<code>/gift/host-pick")
+@host_required
+def gift_host_pick(code):
+    """主持人替輪到的人代選（他手機沒電、不在現場時）。"""
+    body = request.get_json(silent=True) or {}
+    room, moved = rooms.transition(g.room, _expected_step(body), lambda r: gift_battle.plan_pick(r, body.get("number")))
+    return _battle_reply(room, moved)
+
+
+@bp.post("/rooms/<code>/gift/card")
+@player_required
+def gift_card(code):
+    """出卡。最先送到的那張生效，慢了一步會收到「已經有人先出卡了」。"""
+    body = request.get_json(silent=True) or {}
+    expected = _expected_step(body)
+    players = rooms.list_players(g.room)
+    room, moved = rooms.transition(g.room, expected, lambda r: gift_battle.plan_card(r, g.player, body, players))
+    if not moved:
+        raise rooms.RoomError("慢了一步！已經有人先出卡了", 409)
+    return _battle_reply(room, moved, g.player)
+
+
+@bp.post("/rooms/<code>/gift/undo")
+@host_required
+def gift_undo(code):
+    """撤回上一步（選禮物或出卡），處理現場拿錯禮物。"""
+    body = request.get_json(silent=True) or {}
+    room, moved = rooms.transition(g.room, _expected_step(body), gift_battle.plan_undo)
+    return _battle_reply(room, moved)
 
 
 @bp.get("/rooms/<code>/progress")

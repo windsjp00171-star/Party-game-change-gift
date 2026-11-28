@@ -63,6 +63,7 @@
   // ---------- 遊戲：作答進度（誰已作答）另外拿，不必重拿整份狀態 ----------
   const gameView = document.getElementById("game-view");
   const boardView = document.getElementById("board-view");
+  const battleView = document.getElementById("battle-view");
   let current = null;
   let progressTimer = null;
   let sync = null;
@@ -91,10 +92,13 @@
       const inLobby = state.phase === "lobby";
       const inGame = !!state.game;
       const inBoard = state.phase === "leaderboard";
+      const inBattle = !!state.battle;
       lobbyView.hidden = !inLobby;
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
-      phaseView.hidden = inLobby || inGame || inBoard;
+      battleView.hidden = !inBattle;
+      phaseView.hidden = inLobby || inGame || inBoard || inBattle;
+      if (inBattle) PartyBattle.renderScreen(state, battleView);
       if (inGame) PartyGame.renderScreen(state, gameView);
       if (inBoard) PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 10);
       setProgressPolling(inGame && state.game.step === "asking");

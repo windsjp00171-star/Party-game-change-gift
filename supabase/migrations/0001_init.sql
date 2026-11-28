@@ -97,12 +97,12 @@ create table public.gifts (
 );
 
 -- ---------- cards：道具卡 ----------
--- kind 先放 SPEC 的三種；天堂地獄模式的新卡在里程碑 4 定案後另開 migration 加上。
+-- steal 搶奪、shield 保護、swap 交換、push 塞給你（天堂地獄分輪版的地獄回合）
 create table public.cards (
   id         uuid primary key default gen_random_uuid(),
   room_id    uuid not null references public.rooms(id) on delete cascade,
   player_id  uuid not null references public.players(id) on delete cascade,
-  kind       text not null check (kind in ('steal','shield','swap')),
+  kind       text not null check (kind in ('steal','shield','swap','push')),
   used_at    timestamptz,
   created_at timestamptz not null default now()
 );
@@ -116,6 +116,7 @@ create table public.gift_events (
   actor_player_id  uuid references public.players(id) on delete set null,
   gift_id          uuid references public.gifts(id) on delete set null,
   target_player_id uuid references public.players(id) on delete set null,
+  data             jsonb not null default '{}'::jsonb,  -- 細節：用的卡、牽涉的禮物號碼；撤回時 {"undoes": 事件 id}
   created_at       timestamptz not null default now()
 );
 create index gift_events_room_id_idx on public.gift_events (room_id, created_at);

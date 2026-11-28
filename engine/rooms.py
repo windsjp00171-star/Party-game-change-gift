@@ -180,32 +180,23 @@ def _write_if_unchanged(room: dict, fields: dict) -> dict | None:
     return res.data[0] if res.data else None
 
 
-def advance(room: dict, expected_step: int | None, trigger: str = "host") -> tuple[dict, bool]:
-    """往下走一步。回傳 (最新的 room, 這次有沒有真的推進)。
+def transition(room: dict, expected_step: int | None, make_plan, check=None) -> tuple[dict, bool]:
+    """所有「往下一步」的共用寫法：防重複、搶先者贏、成功後才執行副作用。
 
-    「一步」可能是換階段，也可能是遊戲裡的「作答中 → 揭曉 → 下一題」，由 engine/flow.py 決定。
-    - expected_step：呼叫方看到的步驟序號（state.step_no）。和資料庫不同代表已經有人推進過了，
-      這次什麼都不做 → 重複按、兩台裝置同時按、倒數到期又同時有人按，都不會跳兩格。
-    - trigger="timer"：倒數到期觸發，必須 phase_data.deadline 真的已過才推進。
-    - 寫入用「version 沒變才更新」的條件式 UPDATE；被別的寫入搶先就重讀再判斷一次。
-    - 推進成功後才執行計分等副作用，所以同一題只會計分一次。
+    - expected_step：呼叫方看到的步驟序號（state.step_no）。和資料庫不同代表已經有人先動了，
+      這次什麼都不做 → 重複按、兩台裝置同時按、兩個人同時出卡，都只有第一個生效。
+    - check(room)：寫入前的額外條件（例如倒數真的到了），不成立就回 (room, False)。
+    - make_plan(room)：回傳 flow.Plan（新的 phase、phase_data、成功後要做的事），None 代表沒有下一步。
+      可以丟 RoomError 拒絕這次動作。
+    - 寫入用「version 沒變才更新」的條件式 UPDATE；被別的寫入（例如有人剛加入）搶先就重讀再判斷一次。
     """
-    from engine import flow  # 避免循環匯入
-
-    if trigger not in {"host", "timer"}:
-        raise RoomError("不明的推進來源")
-
     for _ in range(5):
-        data = room.get("phase_data") or {}
         current = step_no(room)
         if expected_step is not None and current != expected_step:
             return room, False
-        if trigger == "timer":
-            deadline = _parse_ts(data.get("deadline"))
-            if deadline is None or deadline > _now():
-                return room, False
-
-        plan = flow.plan_next(room, list_players(room))
+        if check is not None and not check(room):
+            return room, False
+        plan = make_plan(room)
         if plan is None:
             return room, False
         updated = _write_if_unchanged(
@@ -216,10 +207,31 @@ def advance(room: dict, expected_step: int | None, trigger: str = "host") -> tup
                 plan.after(updated)
             broadcast_version(updated["code"], updated["version"])
             return updated, True
-        # version 已被其他寫入（例如有人剛加入）改掉：重讀後依同樣條件再判斷
         room = _reload_room(room["id"])
         expected_step = current if expected_step is None else expected_step
     raise RoomError("房間忙碌中，請再按一次", 503)
+
+
+def advance(room: dict, expected_step: int | None, trigger: str = "host") -> tuple[dict, bool]:
+    """往下走一步（換階段、揭曉、下一題、已拆、下一位⋯⋯），由 engine/flow.py 決定是哪一步。
+
+    trigger="timer"：倒數到期觸發，必須 phase_data.deadline 真的已過才推進。
+    """
+    from engine import flow  # 避免循環匯入
+
+    if trigger not in {"host", "timer"}:
+        raise RoomError("不明的推進來源")
+
+    def deadline_passed(r: dict) -> bool:
+        deadline = _parse_ts((r.get("phase_data") or {}).get("deadline"))
+        return deadline is not None and deadline <= _now()
+
+    return transition(
+        room,
+        expected_step,
+        lambda r: flow.plan_next(r, list_players(r), trigger),
+        check=deadline_passed if trigger == "timer" else None,
+    )
 
 
 def extend_deadline(room: dict, expected_step: int, seconds: int = 10) -> tuple[dict, bool]:

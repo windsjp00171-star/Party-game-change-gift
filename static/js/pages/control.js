@@ -21,7 +21,7 @@
 
   function renderButtons() {
     if (!current) return;
-    advanceBtn.disabled = busy || !current.host_action;
+    advanceBtn.disabled = busy || !current.host_action || !current.host_action_ready;
     advanceBtn.textContent = current.host_action || "派對已結束";
     extendBtn.hidden = !current.deadline;
     extendBtn.disabled = busy;
@@ -49,6 +49,15 @@
     PartyView.renderBasics(state);
     PartyView.renderInstruction(state.instructions.host, state);
     renderHostGame(state);
+    const hostBattle = document.getElementById("host-battle");
+    hostBattle.hidden = !state.battle;
+    if (state.battle) {
+      PartyBattle.renderHost(state, hostBattle,
+        function (n) { hostPost("gift/host-pick", "畫面已更新", { number: n }); },
+        function () {
+          if (window.confirm("確定要撤回上一步嗎？")) hostPost("gift/undo", "畫面已更新");
+        });
+    }
     renderButtons();
     const asking = !!(state.game && state.game.step === "asking");
     if (asking && !progressTimer) progressTimer = window.setInterval(fetchProgress, 3000);
@@ -64,7 +73,7 @@
     } catch (e) { /* 下次再試 */ }
   }
 
-  async function hostPost(path, okMessage) {
+  async function hostPost(path, okMessage, extra) {
     if (!current || busy) return;
     busy = true;
     renderButtons();
@@ -72,9 +81,9 @@
     try {
       const r = await PR.request("POST", "/api/rooms/" + code + "/" + path, {
         headers: { "X-Host-Token": token },
-        body: { expected_step: current.step_no },
+        body: Object.assign({ expected_step: current.step_no }, extra || {}),
       });
-      const done = path === "advance" ? r.advanced : r.extended;
+      const done = path === "advance" ? r.advanced : path === "extend" ? r.extended : r.done;
       if (!done) msg.textContent = okMessage;
       busy = false;
       sync.accept(r.state);

@@ -30,6 +30,29 @@
     }
   }
 
+  const battleView = document.getElementById("battle-view");
+  let lastState = null;
+
+  async function battlePost(path, body) {
+    msg.textContent = "";
+    try {
+      const r = await PR.request("POST", "/api/rooms/" + code + "/" + path, {
+        headers: { "X-Player-Token": token },
+        body: Object.assign({ expected_step: lastState.step_no }, body),
+      });
+      if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* 不支援就略過 */ } }
+      sync.accept(r.state);
+    } catch (e) {
+      msg.textContent = e.message;
+      sync.refresh();
+      throw e;
+    }
+  }
+  const battleActions = {
+    pick: function (number) { return battlePost("gift/pick", { number: number }).catch(function () {}); },
+    play: function (body) { return battlePost("gift/card", body); },
+  };
+
   sync = startSync(code, {
     headers: function () { return { "X-Player-Token": token }; },
     onState: function (state) {
@@ -47,11 +70,15 @@
         PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
       }
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
+      lastState = state;
+      const inBattle = !!state.battle && !!me;
+      battleView.hidden = !inBattle;
+      if (inBattle) PartyBattle.renderPlayer(state, battleView, battleActions);
       const inGame = !!state.game;
       const inBoard = state.phase === "leaderboard";
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
-      document.getElementById("phase-block").hidden = inGame;
+      document.getElementById("phase-block").hidden = inGame || inBattle;
       if (inGame && me) PartyGame.renderPlayer(state, gameView, submitChoice);
       if (inBoard) {
         PartyView.setText("my-rank", me && me.rank ? String(me.rank) : "-");

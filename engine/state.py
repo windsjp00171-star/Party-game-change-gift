@@ -6,6 +6,7 @@
 from datetime import datetime, timezone
 
 from engine import flow, games, instructions, lobby, playbook, rooms
+from engine.games import gift_battle
 
 
 def leaderboard(players: list[dict]) -> list[dict]:
@@ -30,9 +31,10 @@ def build_state(room: dict, player: dict | None = None) -> dict:
     players = rooms.list_players(room)
     next_phase = seq[idx + 1] if idx + 1 < len(seq) else None
     mode = lobby.gift_mode(room)
-    host_action = flow.host_action(room)
+    host_action, host_ready = flow.host_action(room, players)
     game, me_game, game_ctx = games.view(room, players, player)
-    instr = instructions.build(room, players, player, {**game_ctx, "next_action": host_action or ""})
+    battle, me_battle, battle_ctx = gift_battle.view(room, players, player)
+    instr = instructions.build(room, players, player, {**game_ctx, **battle_ctx, "next_action": host_action or ""})
     board = leaderboard(players)
     return {
         "code": room["code"],
@@ -44,6 +46,7 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "phase_count": len(seq),
         "next_phase_label": playbook.PHASE_LABELS[next_phase] if next_phase else None,
         "host_action": host_action,
+        "host_action_ready": host_ready,
         "step": data.get("step"),
         "deadline": data.get("deadline"),
         "server_time": datetime.now(timezone.utc).isoformat(),
@@ -57,12 +60,14 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "ready_count": sum(1 for p in players if p.get("onboarded_at")),
         "leaderboard": board,
         "game": game,
+        "battle": battle,
         "instructions": {"screen": instr["screen"], "host": instr["host"]},
-        "me": _me(room, player, instr["me"], me_game, board) if player else None,
+        "me": _me(room, player, instr["me"], me_game, board, me_battle) if player else None,
     }
 
 
-def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None, board: list[dict]) -> dict:
+def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None, board: list[dict],
+        me_battle: dict | None = None) -> dict:
     step = lobby.onboarding_step(player)
     mine = next((b for b in board if b["id"] == player["id"]), None)
     me = {
@@ -75,6 +80,7 @@ def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None
         "score": mine["score"] if mine else 0,
         "rank": mine["rank"] if mine else None,
         "game": me_game,
+        "battle": me_battle,
     }
     if step == "answers":
         me["questions"] = [{"key": q["key"], "text": q["text"]} for q in lobby.questions_for(room, player)]

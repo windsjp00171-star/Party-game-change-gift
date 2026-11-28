@@ -38,16 +38,18 @@ def test_actor_gets_personal_text(client, fake):
     room = fake.tables["rooms"][0]
     xiaoming = next(p for p in fake.tables["players"] if p["nickname"] == "小明")
     deadline = (datetime.now(timezone.utc) + timedelta(seconds=15)).isoformat()
+    rounds = [{"kind": "normal", "label": "交換禮物", "order": [p["id"] for p in fake.tables["players"]]}]
+    turn = {"rounds": rounds, "round_no": 0, "turn_no": 0, "history": []}
     room.update(
         phase="gift_battle",
-        phase_data={"idx": 6, "step": "picking", "actor_player_id": xiaoming["id"], "deadline": deadline},
+        phase_data={"idx": 6, "step": "picking", "actor_player_id": xiaoming["id"], "deadline": deadline, **turn},
     )
     assert _state(client, code)["instructions"]["screen"]["title"] == "輪到 小明 拆禮物！"
     assert _state(client, code, a)["me"]["instruction"]["title"] == "輪到你了！"
     assert _state(client, code, b)["me"]["instruction"]["title"] == "小明 正在選禮物"
 
     room["phase_data"] = {"idx": 6, "step": "card_window", "gift_number": 7, "seconds": 15,
-                          "actor_player_id": xiaoming["id"], "deadline": deadline}
+                          "actor_player_id": xiaoming["id"], "deadline": deadline, **turn}
     st = _state(client, code, b)
     assert st["instructions"]["screen"]["title"] == "7 號拆開了！"
     assert "15 秒" in st["instructions"]["screen"]["detail"]
