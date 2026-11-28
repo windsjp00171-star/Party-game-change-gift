@@ -210,3 +210,14 @@ h1 { font-size: 28px; margin: 8px 0 12px; }
 @media (prefers-reduced-motion: reduce) {
   .g-bar-fill, .board-row, .g-delta { animation: none; }
 }
+
+/* ---------- 自訂題目 ---------- */
+.setup-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+.setup-nums { display: flex; gap: 12px; margin-top: 12px; }
+.setup-nums label { flex: 1; margin: 0; }
+.setup-nums input { margin-top: 4px; }
+.btn.small-btn { min-height: 36px; padding: 4px 12px; font-size: 15px; flex: none; }
+.card.locked textarea, .card.locked input { opacity: 0.55; }
+.lock-note { color: var(--gold); font-weight: 700; margin: 4px 0 8px; }
+.ok { color: #B8F0D6; font-weight: 700; }
+.wrap > .btn.ghost + .btn.ghost { margin-right: 8px; }

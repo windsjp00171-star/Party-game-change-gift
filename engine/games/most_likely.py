@@ -2,23 +2,14 @@
 
 計分：投給最後得主的人 +50（猜中群眾心理）。同票時並列得主都算。
 """
-import json
 import random
-from functools import lru_cache
-from pathlib import Path
 
+from engine import settings
 from engine.games import quiz
 from engine.rooms import RoomError
 
 MODULE = "most_likely"
 WINNER_VOTE_POINTS = 50
-QUESTION_FILE = Path(__file__).resolve().parent.parent.parent / "content" / "most_likely_questions.json"
-
-
-@lru_cache
-def question_bank() -> tuple[str, ...]:
-    with QUESTION_FILE.open(encoding="utf-8") as f:
-        return tuple(json.load(f)["questions"])
 
 
 def setup(room: dict, params: dict, players: list[dict]) -> list[dict]:
@@ -27,7 +18,7 @@ def setup(room: dict, params: dict, players: list[dict]) -> list[dict]:
         return existing
     if len(quiz.eligible_players(players)) < 2:
         return []
-    bank = list(question_bank())
+    bank = settings.most_likely_questions(room)
     picked = random.SystemRandom().sample(bank, min(int(params.get("rounds", 6)), len(bank)))
     rows = [
         {"room_id": room["id"], "module": MODULE, "seq": i + 1, "text": q, "context": None, "owner_player_id": None}

@@ -37,6 +37,13 @@ def control(code):
     )
 
 
+@bp.get("/host/<code>/setup")
+@room_page
+def setup(code):
+    """主持人自訂題目。權限由 API（@host_required）把關，頁面本身只是外殼。"""
+    return render_template("setup.html", code=code)
+
+
 @bp.get("/join/<code>")
 @room_page
 def join(code):

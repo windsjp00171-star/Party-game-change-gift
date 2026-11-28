@@ -12,7 +12,7 @@ import random
 from datetime import datetime, timedelta, timezone
 
 from db import broadcast_progress, supabase
-from engine import playbook
+from engine import settings
 from engine.games import guess_who, most_likely, quiz
 from engine.rooms import RoomError
 
@@ -28,10 +28,8 @@ def is_quiz(phase: str) -> bool:
 
 
 def params(room: dict, phase: str) -> dict:
-    for m in playbook.load(room["script"])["modules"]:
-        if m["module"] == phase:
-            return m
-    return {}
+    """劇本預設值，加上主持人在設定頁改過的題數、秒數。"""
+    return settings.game_params(room, phase)
 
 
 def _now() -> datetime:

@@ -4,12 +4,9 @@
 匿名答案只寫入資料庫，永遠不放進 /state，之後由「猜猜這是誰」模組出題時使用。
 """
 import hashlib
-import json
 import math
 import random
 from datetime import datetime, timezone
-from functools import lru_cache
-from pathlib import Path
 
 from postgrest.exceptions import APIError
 
@@ -17,7 +14,6 @@ from db import supabase
 from engine import avatars, playbook
 from engine.rooms import UNIQUE_VIOLATION, RoomError, _bump_version
 
-QUESTION_FILE = Path(__file__).resolve().parent.parent / "content" / "intro_questions.json"
 QUESTIONS_PER_PLAYER = 3
 ANSWER_MAX = 60
 
@@ -53,17 +49,13 @@ def gift_mode(room: dict) -> str:
     return mode if mode in GIFT_MODES else default_gift_mode(room["script"])
 
 
-@lru_cache
-def question_bank() -> tuple[dict, ...]:
-    with QUESTION_FILE.open(encoding="utf-8") as f:
-        return tuple(json.load(f)["questions"])
+def questions_for(room: dict, player: dict) -> list[dict]:
+    """每位玩家的 3 題由玩家 id 決定：不用另外存，重新整理也是同樣 3 題。題庫可由主持人自訂。"""
+    from engine import settings
 
-
-def questions_for(player: dict) -> list[dict]:
-    """每位玩家的 3 題由玩家 id 決定：不用另外存，重新整理也是同樣 3 題。"""
-    bank = list(question_bank())
+    bank = settings.intro_questions(room)
     seed = int(hashlib.sha256(player["id"].encode()).hexdigest(), 16)
-    return random.Random(seed).sample(bank, QUESTIONS_PER_PLAYER)
+    return random.Random(seed).sample(bank, min(QUESTIONS_PER_PLAYER, len(bank)))
 
 
 def onboarding_step(player: dict) -> str:
@@ -138,7 +130,7 @@ def submit_answers(room: dict, player: dict, answers) -> list[dict]:
         raise RoomError("答案格式不對")
 
     rows = []
-    for q in questions_for(player):
+    for q in questions_for(room, player):
         text = " ".join(str(answers.get(q["key"], "")).split())
         if not text:
             raise RoomError(f"還有題目沒回答：{q['text']}")

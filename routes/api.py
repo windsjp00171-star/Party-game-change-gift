@@ -1,7 +1,7 @@
 """JSON API。權限一律由 routes/decorators.py 的裝飾器處理。"""
 from flask import Blueprint, g, jsonify, request
 
-from engine import games, lobby, rooms
+from engine import games, lobby, rooms, settings
 from engine.state import build_state
 from routes.decorators import host_required, player_optional, player_required, room_required
 
@@ -75,6 +75,21 @@ def extend_room(code):
     """主持人「加 10 秒」。"""
     room, extended = rooms.extend_deadline(g.room, _expected_step(request.get_json(silent=True) or {}))
     return jsonify(extended=extended, state=build_state(room))
+
+
+@bp.get("/rooms/<code>/settings")
+@host_required
+def get_settings(code):
+    """主持人設定頁：目前的題目、題數、秒數、玩法，以及預設值與鎖定狀態。"""
+    return jsonify(settings.view(g.room))
+
+
+@bp.post("/rooms/<code>/settings")
+@host_required
+def save_settings(code):
+    """主持人自訂題目／題數／秒數／玩法。只改有送來的欄位，已開始使用的項目會被拒絕。"""
+    room = settings.update(g.room, request.get_json(silent=True))
+    return jsonify(settings.view(room))
 
 
 @bp.get("/rooms/<code>/progress")

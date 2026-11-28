@@ -58,11 +58,11 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "leaderboard": board,
         "game": game,
         "instructions": {"screen": instr["screen"], "host": instr["host"]},
-        "me": _me(player, instr["me"], me_game, board) if player else None,
+        "me": _me(room, player, instr["me"], me_game, board) if player else None,
     }
 
 
-def _me(player: dict, instruction: dict | None, me_game: dict | None, board: list[dict]) -> dict:
+def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None, board: list[dict]) -> dict:
     step = lobby.onboarding_step(player)
     mine = next((b for b in board if b["id"] == player["id"]), None)
     me = {
@@ -77,5 +77,5 @@ def _me(player: dict, instruction: dict | None, me_game: dict | None, board: lis
         "game": me_game,
     }
     if step == "answers":
-        me["questions"] = [{"key": q["key"], "text": q["text"]} for q in lobby.questions_for(player)]
+        me["questions"] = [{"key": q["key"], "text": q["text"]} for q in lobby.questions_for(room, player)]
     return me

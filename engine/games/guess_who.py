@@ -3,25 +3,16 @@
 計分：猜中 +100；答案作者每騙過一個人 +20。
 作者就是題目的 owner，引擎會擋下作者作答，並在大螢幕上替他假裝「已作答」，避免洩漏。
 """
-import json
 import random
-from functools import lru_cache
-from pathlib import Path
 
 from db import supabase
+from engine import settings
 from engine.games import quiz
 from engine.rooms import RoomError
 
 MODULE = "guess_who"
 CORRECT_POINTS = 100
 FOOLED_POINTS = 20
-QUESTION_FILE = Path(__file__).resolve().parent.parent.parent / "content" / "intro_questions.json"
-
-
-@lru_cache
-def _question_text() -> dict:
-    with QUESTION_FILE.open(encoding="utf-8") as f:
-        return {q["key"]: q["text"] for q in json.load(f)["questions"]}
 
 
 def setup(room: dict, params: dict, players: list[dict]) -> list[dict]:
@@ -54,7 +45,7 @@ def setup(room: dict, params: dict, players: list[dict]) -> list[dict]:
         for author in authors:  # 輪流從每位作者拿一題
             if by_author[author] and len(picked) < rounds:
                 picked.append(by_author[author].pop())
-    titles = _question_text()
+    titles = settings.intro_titles(room)
     rows = [
         {
             "room_id": room["id"],

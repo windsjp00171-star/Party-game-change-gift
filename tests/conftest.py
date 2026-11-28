@@ -12,13 +12,13 @@ from tests.fake_supabase import FakeSupabase  # noqa: E402
 @pytest.fixture
 def fake(monkeypatch):
     import engine.games as games
-    from engine import lobby, rooms
+    from engine import lobby, rooms, settings
     from engine.games import guess_who, quiz
 
     db = FakeSupabase()
     db.broadcasts = []
     db.progress = []
-    for mod in (rooms, lobby, games, quiz, guess_who):
+    for mod in (rooms, lobby, settings, games, quiz, guess_who):
         monkeypatch.setattr(mod, "supabase", db)
     monkeypatch.setattr(games, "broadcast_progress", lambda code: db.progress.append(code) or True)
     monkeypatch.setattr(rooms, "broadcast_version", lambda code, v: db.broadcasts.append((code, v)) or True)

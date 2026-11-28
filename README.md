@@ -9,7 +9,9 @@
 - **里程碑 3：兩個破冰遊戲**：猜猜這是誰（8 題、20 秒）、誰最可能（6 題、15 秒）、計分、排行榜；主持人可提前結束、加 10 秒、下一題。
 - **「現在要做什麼」提示條**：三種畫面最上方都會寫出此刻誰該做什麼，依身分給不同的話，有倒數就一起顯示。
 
-可以直接改文字、不用動程式的設定檔：
+- **自訂題目**：主持控制台的「✏️ 自訂題目」可以每行一題改入場題目、「誰最可能」題目、題數、秒數、交換玩法，只影響這一場。建議派對前先開房改好（房間保留 24 小時）。
+
+可以直接改文字、不用動程式的設定檔（全部房間的預設值）：
 - `content/intro_questions.json`：入場三題題庫（草稿）
 - `content/instructions.json`：提示條的說法（草稿）
 - `content/most_likely_questions.json`：「誰最可能」題庫（草稿）
@@ -115,6 +117,7 @@ cp .env.example .env      # 填入上面三個值，SECRET_KEY 隨便填一串�
 | POST | `/api/rooms/<code>/advance` | `X-Host-Token` | 往下一步（下一階段／揭曉／下一題），body `{"expected_step": state.step_no}`；重複呼叫不會跳兩步 |
 | POST | `/api/rooms/<code>/extend` | `X-Host-Token` | 倒數加 10 秒，body `{"expected_step": n}` |
 | POST | `/api/rooms/<code>/respond` | `X-Player-Token` | 作答 `{"choice_player_id": …}` |
+| GET／POST | `/api/rooms/<code>/settings` | `X-Host-Token` | 讀取／修改這一場的題目、題數、秒數、交換玩法（只改有送來的欄位） |
 | GET | `/api/rooms/<code>/progress` | — | 誰已作答（不含選了誰），大螢幕與主持人用 |
 | POST | `/api/rooms/<code>/me/avatar` | `X-Player-Token` | 選頭像 `{"avatar": "tree"}` |
 | POST | `/api/rooms/<code>/me/signature` | `X-Player-Token` | 簽名筆畫 `{"strokes": [[[x, y, t], …], …]}`（座標 0～1、t 毫秒） |
