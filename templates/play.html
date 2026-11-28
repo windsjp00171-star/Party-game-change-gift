@@ -10,9 +10,26 @@
     <p id="countdown" class="countdown" hidden></p>
   </section>
   <p class="label"><span id="me-avatar"></span> 嗨，<strong id="me">⋯</strong></p>
-  <p class="label">目前階段</p>
-  <p id="phase" class="phase-lg">讀取中⋯</p>
-  <p id="phase-progress" class="muted"></p>
+  <section id="phase-block">
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-lg">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+  </section>
+
+  <section id="game-view" class="play-game" hidden>
+    <div class="prompt-card small g-prompt">
+      <p class="g-context"></p>
+      <p class="g-text"></p>
+    </div>
+    <div class="g-choices"></div>
+    <button class="btn big g-submit" type="button" disabled>送出，鎖定答案</button>
+    <div class="g-status"></div>
+  </section>
+
+  <section id="board-view" class="card" hidden>
+    <p class="g-big">你目前第 <span id="my-rank">-</span> 名 · <span id="my-score">0</span> 分</p>
+    <ol id="board" class="board small"></ol>
+  </section>
 
   <section id="lobby-view" class="card" hidden>
     <p>你的禮物號碼：</p>
@@ -20,7 +37,7 @@
     <p class="muted">等大家入場，主持人準備好就會開始。</p>
   </section>
 
-  <p class="muted">房間裡有 <span id="count">0</span> 人，已入場 <span id="ready-count">0</span> 人</p>
+  <p class="muted footer-info">房間裡有 <span id="count">0</span> 人，已入場 <span id="ready-count">0</span> 人</p>
   <p id="msg" class="error" role="alert"></p>
   <p id="sync-status" class="sync-status"></p>
 </main>

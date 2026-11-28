@@ -1,11 +1,26 @@
 """組出 GET /api/rooms/<code>/state 的內容。
 
-只放公開資訊；屬於某位玩家自己的資訊（入場進度、要回答的題目、禮物號碼）放在 me 底下，
-只有帶著該玩家 token 的請求才拿得到。匿名答案永遠不放進來。
+只放公開資訊；屬於某位玩家自己的資訊（入場進度、要回答的題目、禮物號碼、自己選了誰）放在 me 底下，
+只有帶著該玩家 token 的請求才拿得到。匿名答案的作者、誰選了誰，在揭曉前永遠不放進來。
 """
 from datetime import datetime, timezone
 
-from engine import instructions, lobby, playbook, rooms
+from engine import flow, games, instructions, lobby, playbook, rooms
+
+
+def leaderboard(players: list[dict]) -> list[dict]:
+    """完成入場的玩家依分數排名；同分同名次。"""
+    ranked = sorted(
+        (p for p in players if p.get("onboarded_at")),
+        key=lambda p: (-(p.get("score") or 0), p.get("created_at") or ""),
+    )
+    out, last_score, last_rank = [], None, 0
+    for i, p in enumerate(ranked, start=1):
+        score = p.get("score") or 0
+        rank = last_rank if score == last_score else i
+        out.append({"id": p["id"], "nickname": p["nickname"], "avatar": p.get("avatar"), "score": score, "rank": rank})
+        last_score, last_rank = score, rank
+    return out
 
 
 def build_state(room: dict, player: dict | None = None) -> dict:
@@ -15,15 +30,20 @@ def build_state(room: dict, player: dict | None = None) -> dict:
     players = rooms.list_players(room)
     next_phase = seq[idx + 1] if idx + 1 < len(seq) else None
     mode = lobby.gift_mode(room)
-    instr = instructions.build(room, players, player)
+    host_action = flow.host_action(room)
+    game, me_game, game_ctx = games.view(room, players, player)
+    instr = instructions.build(room, players, player, {**game_ctx, "next_action": host_action or ""})
+    board = leaderboard(players)
     return {
         "code": room["code"],
         "version": room["version"],
+        "step_no": rooms.step_no(room),
         "phase": room["phase"],
         "phase_label": playbook.PHASE_LABELS[room["phase"]],
         "phase_index": idx,
         "phase_count": len(seq),
         "next_phase_label": playbook.PHASE_LABELS[next_phase] if next_phase else None,
+        "host_action": host_action,
         "step": data.get("step"),
         "deadline": data.get("deadline"),
         "server_time": datetime.now(timezone.utc).isoformat(),
@@ -35,13 +55,16 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         ],
         "player_count": len(players),
         "ready_count": sum(1 for p in players if p.get("onboarded_at")),
+        "leaderboard": board,
+        "game": game,
         "instructions": {"screen": instr["screen"], "host": instr["host"]},
-        "me": _me(player, instr["me"]) if player else None,
+        "me": _me(player, instr["me"], me_game, board) if player else None,
     }
 
 
-def _me(player: dict, instruction: dict | None) -> dict:
+def _me(player: dict, instruction: dict | None, me_game: dict | None, board: list[dict]) -> dict:
     step = lobby.onboarding_step(player)
+    mine = next((b for b in board if b["id"] == player["id"]), None)
     me = {
         "id": player["id"],
         "nickname": player["nickname"],
@@ -49,6 +72,9 @@ def _me(player: dict, instruction: dict | None) -> dict:
         "onboarding_step": step,
         "instruction": instruction,
         "gifts": lobby.player_gifts(player) if step == "done" else [],
+        "score": mine["score"] if mine else 0,
+        "rank": mine["rank"] if mine else None,
+        "game": me_game,
     }
     if step == "answers":
         me["questions"] = [{"key": q["key"], "text": q["text"]} for q in lobby.questions_for(player)]

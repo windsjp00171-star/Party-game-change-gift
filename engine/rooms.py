@@ -78,7 +78,7 @@ def find_player_by_token(room: dict, token: str) -> dict | None:
 def list_players(room: dict) -> list[dict]:
     res = (
         supabase.table("players")
-        .select("id,nickname,avatar,onboarded_at,created_at")
+        .select("id,nickname,avatar,score,onboarded_at,created_at")
         .eq("room_id", room["id"])
         .order("created_at")
         .execute()
@@ -163,51 +163,81 @@ def touch_player(player: dict) -> None:
     supabase.table("players").update({"last_seen_at": now.isoformat()}).eq("id", player["id"]).execute()
 
 
-def advance(room: dict, expected_idx: int | None, trigger: str = "host") -> tuple[dict, bool]:
-    """推進到下一個階段。回傳 (最新的 room, 這次有沒有真的推進)。
+def step_no(room: dict) -> int:
+    """房間的「步驟序號」：每推進一步（換階段、換題、揭曉）就 +1。用來防止重複推進。"""
+    return int((room.get("phase_data") or {}).get("step_no", 0))
 
-    - expected_idx：呼叫方看到的目前階段序號。和資料庫不同代表已經有人推進過了，
-      這次呼叫什麼都不做 → 重複按、兩台裝置同時按，都不會跳兩格。
+
+def _write_if_unchanged(room: dict, fields: dict) -> dict | None:
+    """只有在 version 沒被別人改過時才寫入；成功回傳新的 room，被搶先回 None。"""
+    res = (
+        supabase.table("rooms")
+        .update({**fields, "version": room["version"] + 1})
+        .eq("id", room["id"])
+        .eq("version", room["version"])
+        .execute()
+    )
+    return res.data[0] if res.data else None
+
+
+def advance(room: dict, expected_step: int | None, trigger: str = "host") -> tuple[dict, bool]:
+    """往下走一步。回傳 (最新的 room, 這次有沒有真的推進)。
+
+    「一步」可能是換階段，也可能是遊戲裡的「作答中 → 揭曉 → 下一題」，由 engine/flow.py 決定。
+    - expected_step：呼叫方看到的步驟序號（state.step_no）。和資料庫不同代表已經有人推進過了，
+      這次什麼都不做 → 重複按、兩台裝置同時按、倒數到期又同時有人按，都不會跳兩格。
     - trigger="timer"：倒數到期觸發，必須 phase_data.deadline 真的已過才推進。
     - 寫入用「version 沒變才更新」的條件式 UPDATE；被別的寫入搶先就重讀再判斷一次。
+    - 推進成功後才執行計分等副作用，所以同一題只會計分一次。
     """
+    from engine import flow  # 避免循環匯入
+
     if trigger not in {"host", "timer"}:
         raise RoomError("不明的推進來源")
-    seq = playbook.phases(room["script"])
 
     for _ in range(5):
         data = room.get("phase_data") or {}
-        idx = int(data.get("idx", 0))
-        if expected_idx is not None and idx != expected_idx:
+        current = step_no(room)
+        if expected_step is not None and current != expected_step:
             return room, False
         if trigger == "timer":
             deadline = _parse_ts(data.get("deadline"))
             if deadline is None or deadline > _now():
                 return room, False
-        if idx >= len(seq) - 1:
-            return room, False
 
-        new_idx = idx + 1
-        res = (
-            supabase.table("rooms")
-            .update(
-                {
-                    "phase": seq[new_idx],
-                    "phase_data": {"idx": new_idx, "step": None, "deadline": None},
-                    "version": room["version"] + 1,
-                }
-            )
-            .eq("id", room["id"])
-            .eq("version", room["version"])
-            .execute()
+        plan = flow.plan_next(room, list_players(room))
+        if plan is None:
+            return room, False
+        updated = _write_if_unchanged(
+            room, {"phase": plan.phase, "phase_data": {**plan.phase_data, "step_no": current + 1}}
         )
-        if res.data:
-            room = res.data[0]
-            broadcast_version(room["code"], room["version"])
-            return room, True
+        if updated:
+            if plan.after:
+                plan.after(updated)
+            broadcast_version(updated["code"], updated["version"])
+            return updated, True
         # version 已被其他寫入（例如有人剛加入）改掉：重讀後依同樣條件再判斷
         room = _reload_room(room["id"])
-        expected_idx = idx if expected_idx is None else expected_idx
+        expected_step = current if expected_step is None else expected_step
+    raise RoomError("房間忙碌中，請再按一次", 503)
+
+
+def extend_deadline(room: dict, expected_step: int, seconds: int = 10) -> tuple[dict, bool]:
+    """主持人「加 10 秒」。只在有倒數的步驟有效，不改變步驟序號。"""
+    for _ in range(5):
+        data = room.get("phase_data") or {}
+        if step_no(room) != expected_step:
+            return room, False
+        deadline = _parse_ts(data.get("deadline"))
+        if deadline is None:
+            raise RoomError("現在沒有倒數", 409)
+        base = max(deadline, _now())
+        new_data = {**data, "deadline": (base + timedelta(seconds=seconds)).isoformat()}
+        updated = _write_if_unchanged(room, {"phase_data": new_data})
+        if updated:
+            broadcast_version(updated["code"], updated["version"])
+            return updated, True
+        room = _reload_room(room["id"])
     raise RoomError("房間忙碌中，請再按一次", 503)
 
 
@@ -217,5 +247,5 @@ def maybe_auto_advance(room: dict) -> dict:
     deadline = _parse_ts(data.get("deadline"))
     if deadline is None or deadline > _now():
         return room
-    room, _ = advance(room, int(data.get("idx", 0)), trigger="timer")
+    room, _ = advance(room, step_no(room), trigger="timer")
     return room

@@ -60,14 +60,44 @@
     }
   }
 
+  // ---------- 遊戲：作答進度（誰已作答）另外拿，不必重拿整份狀態 ----------
+  const gameView = document.getElementById("game-view");
+  const boardView = document.getElementById("board-view");
+  let current = null;
+  let progressTimer = null;
+  let sync = null;
+
+  async function fetchProgress() {
+    if (!current || !current.game || current.game.step !== "asking") return;
+    try {
+      const p = await PR.request("GET", "/api/rooms/" + code + "/progress");
+      if (p.step_no !== current.step_no) { sync.refresh(); return; }
+      PartyGame.applyProgress(gameView, p);
+    } catch (e) { /* 下次再試 */ }
+  }
+
+  function setProgressPolling(on) {
+    if (on && !progressTimer) progressTimer = window.setInterval(fetchProgress, 3000);
+    if (!on && progressTimer) { window.clearInterval(progressTimer); progressTimer = null; }
+  }
+
   let firstLoad = true;
-  startSync(code, {
+  sync = startSync(code, {
+    onProgress: fetchProgress,
     onState: function (state) {
+      current = state;
       PartyView.renderBasics(state);
       PartyView.renderInstruction(state.instructions.screen, state);
       const inLobby = state.phase === "lobby";
+      const inGame = !!state.game;
+      const inBoard = state.phase === "leaderboard";
       lobbyView.hidden = !inLobby;
-      phaseView.hidden = inLobby;
+      gameView.hidden = !inGame;
+      boardView.hidden = !inBoard;
+      phaseView.hidden = inLobby || inGame || inBoard;
+      if (inGame) PartyGame.renderScreen(state, gameView);
+      if (inBoard) PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 10);
+      setProgressPolling(inGame && state.game.step === "asking");
       if (state.gift_mode !== "classic") {
         document.getElementById("gift-reminder").textContent =
           "手機上會出現你的天堂、地獄禮物號碼，請寫在吊牌上";

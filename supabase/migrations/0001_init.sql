@@ -60,6 +60,8 @@ create table public.prompts (
   room_id          uuid not null references public.rooms(id) on delete cascade,
   module           text not null check (module in ('guess_who','most_likely','awards')),
   text             text not null,
+  context          text,  -- 題目的補充說明，例如猜猜這是誰的原題目「我小時候最丟臉的事」
+  owner_player_id  uuid references public.players(id) on delete set null,  -- 題目擁有者（答案作者），這題不能作答
   source_answer_id uuid references public.intro_answers(id) on delete set null,
   seq              integer not null,
   status           text not null default 'pending' check (status in ('pending','asking','revealed')),
@@ -127,6 +129,19 @@ as $$
   update public.rooms set version = version + 1 where id = p_room_id returning version;
 $$;
 
+-- ---------- 一次替多位玩家加分（揭曉時用），避免讀出再寫回的競爭 ----------
+-- p_deltas：{"<player_id>": 分數變化, ...}
+create or replace function public.add_scores(p_deltas jsonb)
+returns void
+language sql
+set search_path = public
+as $$
+  update public.players p
+     set score = p.score + (d.value)::integer
+    from jsonb_each_text(p_deltas) d
+   where p.id = (d.key)::uuid;
+$$;
+
 -- ---------- RLS：全部開啟，不建立任何政策 ----------
 alter table public.rooms         enable row level security;
 alter table public.players       enable row level security;
@@ -144,3 +159,5 @@ revoke all on public.rooms, public.players, public.intro_answers, public.prompts
 
 revoke all on function public.bump_room_version(uuid) from public, anon, authenticated;
 grant execute on function public.bump_room_version(uuid) to service_role;
+revoke all on function public.add_scores(jsonb) from public, anon, authenticated;
+grant execute on function public.add_scores(jsonb) to service_role;

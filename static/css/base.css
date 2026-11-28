@@ -142,3 +142,71 @@ h1 { font-size: 28px; margin: 8px 0 12px; }
 .screen .instr-detail { font-size: 32px; }
 .screen .countdown { min-width: 120px; height: 120px; font-size: 64px; }
 .screen .screen-layout { align-content: flex-start; }
+
+/* ---------- 里程碑 3：破冰遊戲與排行榜 ---------- */
+.btn.wide { width: 100%; margin-top: 10px; }
+.g-big { font-size: 22px; font-weight: 800; margin: 8px 0; }
+.g-delta { font-size: 48px; font-weight: 800; color: var(--gold); margin: 0; animation: pop-in 0.5s cubic-bezier(.3,1.8,.5,1); }
+.host-prompt { font-size: 20px; margin: 0; }
+
+.prompt-card {
+  background: var(--fg); color: #3A2A1A; border-radius: 10px; padding: 20px 24px; transform: rotate(-1deg);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.4); margin: 0 0 16px;
+}
+.prompt-card.small { padding: 14px 16px; }
+.g-context { margin: 0 0 6px; color: #7A5C3E; font-weight: 700; }
+.g-text { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
+
+.g-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.g-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; min-height: 92px;
+  border: 0; border-radius: 12px; background: #fff; color: #3A2A1A; font: inherit; font-weight: 700; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25); transition: transform 0.15s cubic-bezier(.3,1.6,.5,1);
+}
+.g-choice:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.g-choice.picked { box-shadow: 0 0 0 4px var(--gold), 0 5px 0 rgba(0,0,0,0.25); transform: scale(1.03); }
+.g-icon { font-size: 34px; line-height: 1; }
+.g-name { font-size: 17px; }
+
+.board { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.board-row {
+  display: flex; align-items: center; gap: 12px; background: rgba(255,248,231,0.1); border-radius: 10px; padding: 8px 14px;
+  animation: slide-in 0.5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--delay, 0s);
+}
+.board-row.first { background: var(--gold); color: #3A2A1A; }
+.board-rank { font-weight: 800; min-width: 2em; }
+.board-name { flex: 1; min-width: 0; }
+.board-score { font-weight: 800; }
+
+/* 大螢幕 */
+.screen .screen-game, .screen .screen-board { flex: 1 1 100%; min-width: 0; }
+.screen .prompt-card { padding: 32px 48px; }
+.screen .g-context { font-size: 30px; }
+.screen .g-text { font-size: clamp(40px, 5vw, 72px); }
+.g-avatars { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.g-avatar {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px 12px; min-width: 110px;
+  background: #fff; color: #3A2A1A; border-radius: 6px; opacity: 0.3; transform: rotate(-2deg) scale(0.95);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(.3,1.8,.5,1);
+}
+.g-avatar:nth-child(even) { transform: rotate(2deg) scale(0.95); }
+.g-avatar.lit { opacity: 1; transform: rotate(-2deg) scale(1); box-shadow: 0 0 0 4px var(--gold), 0 10px 20px rgba(0,0,0,0.4); }
+.screen .g-avatar .g-icon { font-size: 52px; }
+.screen .g-avatar .g-name { font-size: 24px; }
+.g-bars { display: grid; gap: 14px; margin-top: 24px; }
+.g-bar-row { display: grid; grid-template-columns: minmax(140px, 22%) 1fr auto; align-items: center; gap: 16px; font-size: 30px; }
+.g-bar-track { height: 40px; background: rgba(255,248,231,0.12); border-radius: 20px; overflow: hidden; }
+.g-bar-fill {
+  display: block; height: 100%; width: var(--w); background: var(--muted); border-radius: 20px;
+  animation: grow 0.9s cubic-bezier(.3,1.3,.5,1) both; animation-delay: var(--delay);
+}
+.g-bar-row.win .g-bar-fill { background: var(--gold); }
+.g-bar-row.win .g-bar-label { color: var(--gold); font-weight: 800; }
+.screen .board-row { font-size: 34px; padding: 12px 24px; }
+
+@keyframes grow { from { width: 0; } }
+@keyframes slide-in { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes pop-in { from { transform: scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .g-bar-fill, .board-row, .g-delta { animation: none; }
+}

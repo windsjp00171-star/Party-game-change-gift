@@ -32,14 +32,13 @@ def _render(text: str, ctx: dict) -> str:
 
 
 def _lookup(phase: str, step: str | None, roles: list[str], ctx: dict) -> dict | None:
+    """身分優先：先用最特定的身分（例如 author）在各層找，找不到才退到下一個身分。"""
     keys = ([f"{phase}.{step}"] if step else []) + [phase, "_default"]
     t = templates()
-    for key in keys:
-        entry = t.get(key)
-        if not entry:
-            continue
-        for role in roles:
-            if role in entry:
+    for role in roles:
+        for key in keys:
+            entry = t.get(key)
+            if entry and role in entry:
                 item = entry[role]
                 return {"title": _render(item.get("title", ""), ctx), "detail": _render(item.get("detail", ""), ctx)}
     return None
@@ -58,12 +57,15 @@ def _context(room: dict, players: list[dict]) -> dict:
         "seconds": data.get("seconds", ""),
         "ready": sum(1 for p in players if p.get("onboarded_at")),
         "total": len(players),
+        "next_action": "",
     }
 
 
 def player_roles(room: dict, player: dict) -> list[str]:
     data = room.get("phase_data") or {}
     roles = []
+    if data.get("author_player_id") and data.get("author_player_id") == player["id"]:
+        roles.append("author")
     if data.get("actor_player_id") and data.get("actor_player_id") == player["id"]:
         roles.append("actor")
     if not player.get("onboarded_at"):
@@ -72,9 +74,12 @@ def player_roles(room: dict, player: dict) -> list[str]:
     return roles
 
 
-def build(room: dict, players: list[dict], player: dict | None = None) -> dict:
-    """回傳 {"screen": …, "host": …, "me": …}。screen、host 的文字是公開的；me 只有該玩家拿得到。"""
-    ctx = _context(room, players)
+def build(room: dict, players: list[dict], player: dict | None = None, extra: dict | None = None) -> dict:
+    """回傳 {"screen": …, "host": …, "me": …}。screen、host 的文字是公開的；me 只有該玩家拿得到。
+
+    extra：遊戲模組提供的代換值（題目、第幾題、答案⋯⋯），只有揭曉後才會含答案。
+    """
+    ctx = {**_context(room, players), **(extra or {})}
     step = (room.get("phase_data") or {}).get("step")
     phase = room["phase"]
     return {

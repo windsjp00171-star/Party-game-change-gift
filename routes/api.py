@@ -1,7 +1,7 @@
 """JSON API。權限一律由 routes/decorators.py 的裝飾器處理。"""
 from flask import Blueprint, g, jsonify, request
 
-from engine import lobby, rooms
+from engine import games, lobby, rooms
 from engine.state import build_state
 from routes.decorators import host_required, player_optional, player_required, room_required
 
@@ -54,15 +54,44 @@ def join_room(code):
     return jsonify(player_token=token, player={"id": player["id"], "nickname": player["nickname"]}), 201
 
 
+def _expected_step(body: dict) -> int:
+    expected = body.get("expected_step")
+    if not isinstance(expected, int) or isinstance(expected, bool):
+        raise rooms.RoomError("缺少 expected_step")
+    return expected
+
+
 @bp.post("/rooms/<code>/advance")
 @host_required
 def advance_room(code):
-    body = request.get_json(silent=True) or {}
-    expected = body.get("expected_index")
-    if not isinstance(expected, int) or isinstance(expected, bool):
-        raise rooms.RoomError("缺少 expected_index")
-    room, advanced = rooms.advance(g.room, expected, trigger="host")
+    """主持人的主按鈕：下一步／提前結束／下一題。body 帶畫面上看到的 step_no，重複按不會跳兩格。"""
+    room, advanced = rooms.advance(g.room, _expected_step(request.get_json(silent=True) or {}), trigger="host")
     return jsonify(advanced=advanced, state=build_state(room))
+
+
+@bp.post("/rooms/<code>/extend")
+@host_required
+def extend_room(code):
+    """主持人「加 10 秒」。"""
+    room, extended = rooms.extend_deadline(g.room, _expected_step(request.get_json(silent=True) or {}))
+    return jsonify(extended=extended, state=build_state(room))
+
+
+@bp.get("/rooms/<code>/progress")
+@room_required
+def room_progress(code):
+    """作答進度：誰已作答（不含選了誰）。大螢幕、主持人收到 progress 廣播時來拿。"""
+    room = rooms.maybe_auto_advance(g.room)
+    return jsonify(step_no=rooms.step_no(room), **games.progress(room, rooms.list_players(room)))
+
+
+@bp.post("/rooms/<code>/respond")
+@player_required
+def respond(code):
+    """玩家作答：選一個人。"""
+    body = request.get_json(silent=True) or {}
+    games.respond(g.room, g.player, body.get("choice_player_id"), rooms.list_players(g.room))
+    return _me_state(code)
 
 
 # ---------- 入場流程（玩家自己的資料） ----------

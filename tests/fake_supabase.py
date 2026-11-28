@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 from postgrest.exceptions import APIError
 
 UNIQUE = {
+    "responses": [("prompt_id", "player_id")],
+    "prompts": [("room_id", "module", "seq")],
     "rooms": [("code",)],
     "players": [("token_hash",)],
     "gifts": [("room_id", "number")],
@@ -29,6 +31,8 @@ def _defaults(table):
         base.update(settings={})
     if table == "players":
         base.update(avatar=None, signature_strokes=None, score=0, last_seen_at=None, onboarded_at=None)
+    if table == "prompts":
+        base.update(status="pending", context=None, owner_player_id=None, source_answer_id=None)
     if table == "gifts":
         base.update(kind="normal", holder_player_id=None, opened=False, times_stolen=0, shielded=False)
     return base
@@ -117,6 +121,12 @@ class _Rpc:
         self.db, self.name, self.params = db, name, params
 
     def execute(self):
+        if self.name == "add_scores":
+            for pid, delta in self.params["p_deltas"].items():
+                for p in self.db.tables.get("players", []):
+                    if p["id"] == pid:
+                        p["score"] += int(delta)
+            return _Result(None)
         assert self.name == "bump_room_version"
         for r in self.db.tables["rooms"]:
             if r["id"] == self.params["p_room_id"]:

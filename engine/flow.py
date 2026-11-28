@@ -1,0 +1,70 @@
+"""房間的下一步是什麼。
+
+「下一步」可能是：同一題從作答中 → 揭曉、揭曉 → 下一題，或換到劇本的下一個階段。
+這裡只算出「下一步的 phase 與 phase_data」以及「推進成功後要做的事」（例如計分），
+真正的寫入、防重複推進由 engine/rooms.py 的 advance 負責。
+"""
+from dataclasses import dataclass
+from typing import Callable
+
+from engine import games, playbook
+
+
+@dataclass
+class Plan:
+    phase: str
+    phase_data: dict
+    after: Callable[[dict], None] | None = None  # 推進成功後執行一次（拿到推進後的 room）
+
+
+def _base(idx: int) -> dict:
+    return {"idx": idx, "step": None, "deadline": None}
+
+
+def enter_phase(room: dict, idx: int, players: list[dict]) -> Plan:
+    seq = playbook.phases(room["script"])
+    phase = seq[idx]
+    if games.is_quiz(phase):
+        return Plan(phase, games.enter(room, phase, _base(idx), players))
+    return Plan(phase, _base(idx))
+
+
+def plan_next(room: dict, players: list[dict]) -> Plan | None:
+    seq = playbook.phases(room["script"])
+    data = room.get("phase_data") or {}
+    idx = int(data.get("idx", 0))
+    phase = room["phase"]
+
+    if games.is_quiz(phase):
+        step = data.get("step")
+        if step == "asking":
+            prompt_id = data["prompt_id"]
+            new_data = {**data, "step": "revealing", "deadline": None}
+            return Plan(phase, new_data, after=lambda r: games.finish_prompt(r, phase, prompt_id))
+        if step == "revealing" and data.get("prompt_no", 0) < data.get("prompt_count", 0):
+            from engine.games import quiz
+
+            prompts = quiz.get_prompts(room, phase)
+            return Plan(phase, games.start_prompt(room, phase, _base(idx), prompts, data["prompt_no"] + 1))
+        # 最後一題揭曉完、或沒有題目：往下一個階段
+
+    if idx >= len(seq) - 1:
+        return None
+    return enter_phase(room, idx + 1, players)
+
+
+def host_action(room: dict) -> str | None:
+    """主持人主按鈕上要寫什麼。None 代表沒有下一步了。"""
+    seq = playbook.phases(room["script"])
+    data = room.get("phase_data") or {}
+    idx = int(data.get("idx", 0))
+    phase = room["phase"]
+    if games.is_quiz(phase):
+        step = data.get("step")
+        if step == "asking":
+            return "提前結束，揭曉答案"
+        if step == "revealing" and data.get("prompt_no", 0) < data.get("prompt_count", 0):
+            return "下一題"
+    if idx >= len(seq) - 1:
+        return None
+    return "下一步：" + playbook.PHASE_LABELS[seq[idx + 1]]

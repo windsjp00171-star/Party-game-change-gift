@@ -6,11 +6,14 @@
 - **里程碑 1：骨架與同步**：開房、加入、主持人推進、即時同步與斷線重連。
 - **里程碑 2：入場簽名**：開房選交換模式 → 玩家選頭像、手寫簽名、匿名回答 3 題、拿到禮物號碼；大螢幕聖誕卡照原速重播簽名。
 
+- **里程碑 3：兩個破冰遊戲**：猜猜這是誰（8 題、20 秒）、誰最可能（6 題、15 秒）、計分、排行榜；主持人可提前結束、加 10 秒、下一題。
 - **「現在要做什麼」提示條**：三種畫面最上方都會寫出此刻誰該做什麼，依身分給不同的話，有倒數就一起顯示。
 
 可以直接改文字、不用動程式的設定檔：
 - `content/intro_questions.json`：入場三題題庫（草稿）
 - `content/instructions.json`：提示條的說法（草稿）
+- `content/most_likely_questions.json`：「誰最可能」題庫（草稿）
+- `playbooks/christmas.json`：題數、每題秒數
 
 ## 結構
 
@@ -89,6 +92,18 @@ cp .env.example .env      # 填入上面三個值，SECRET_KEY 隨便填一串�
 6. 簽到一半把分頁關掉再掃 QR，應回到剛才那一步繼續，不會重來。
 7. 同時兩、三個人一起按送出，禮物號碼不會重複。
 
+## 六、手機實測步驟（里程碑 3：破冰遊戲）
+
+至少 3 個人（含主持人也可以按「我也要玩」）都完成入場後：
+
+1. 主持人按「下一步：猜猜這是誰」。大螢幕出現一則匿名答案與 20 秒倒數，手機出現大家的頭像。
+2. 答案的作者手機上會看到「這題是你的，保持撲克臉！」，不能作答。
+3. 其他人選一個人 → 按「送出，鎖定答案」。大螢幕上已作答的頭像會亮起來（作者的頭像也會在幾秒後亮，避免被看出來）。
+4. 倒數到 0 會自動揭曉；主持人也可以按「提前結束」或「加 10 秒」。
+5. 揭曉：大螢幕顯示得票長條與答案，手機顯示「猜中了 +100」或「沒猜中」，作者看到騙過幾個人。
+6. 主持人按「下一題」⋯⋯ 8 題後進排行榜，再進「誰最可能」（可以投自己，投中得主 +50）。
+7. 故意在倒數快結束時一直按「提前結束」、或兩支手機同時打開控制台一起按：每次只會前進一步，分數不會重複加。
+
 ## API
 
 | 方法 | 路徑 | 權限 | 說明 |
@@ -97,7 +112,10 @@ cp .env.example .env      # 填入上面三個值，SECRET_KEY 隨便填一串�
 | GET | `/api/rooms/<code>/state` | 可帶 `X-Player-Token` | 完整狀態；帶 token 時多一個 `me` |
 | GET | `/api/rooms/<code>/version` | — | 只回版本號，給輪詢用 |
 | POST | `/api/rooms/<code>/players` | — | 加入，回 `player_token` |
-| POST | `/api/rooms/<code>/advance` | `X-Host-Token` | 推進一格，body `{"expected_index": n}`；重複呼叫不會跳兩格 |
+| POST | `/api/rooms/<code>/advance` | `X-Host-Token` | 往下一步（下一階段／揭曉／下一題），body `{"expected_step": state.step_no}`；重複呼叫不會跳兩步 |
+| POST | `/api/rooms/<code>/extend` | `X-Host-Token` | 倒數加 10 秒，body `{"expected_step": n}` |
+| POST | `/api/rooms/<code>/respond` | `X-Player-Token` | 作答 `{"choice_player_id": …}` |
+| GET | `/api/rooms/<code>/progress` | — | 誰已作答（不含選了誰），大螢幕與主持人用 |
 | POST | `/api/rooms/<code>/me/avatar` | `X-Player-Token` | 選頭像 `{"avatar": "tree"}` |
 | POST | `/api/rooms/<code>/me/signature` | `X-Player-Token` | 簽名筆畫 `{"strokes": [[[x, y, t], …], …]}`（座標 0～1、t 毫秒） |
 | POST | `/api/rooms/<code>/me/answers` | `X-Player-Token` | 三題答案 `{"answers": {key: 文字}}`，成功後發禮物號碼 |

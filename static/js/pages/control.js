@@ -11,37 +11,81 @@
   document.getElementById("host-ui").hidden = false;
 
   const advanceBtn = document.getElementById("advance");
+  const extendBtn = document.getElementById("extend");
+  const hostGame = document.getElementById("host-game");
   const msg = document.getElementById("msg");
   let current = null;
   let busy = false;
+  let sync = null;
+  let progressTimer = null;
+
+  function renderButtons() {
+    if (!current) return;
+    advanceBtn.disabled = busy || !current.host_action;
+    advanceBtn.textContent = current.host_action || "派對已結束";
+    extendBtn.hidden = !current.deadline;
+    extendBtn.disabled = busy;
+  }
+
+  function renderHostGame(state) {
+    const game = state.game;
+    hostGame.hidden = !game || !game.prompt;
+    if (hostGame.hidden) return;
+    const prompt = game.prompt;
+    let text = (game.module === "guess_who" ? "「" + prompt.text + "」" : prompt.text);
+    if (game.step === "revealing" && game.reveal.answer_id) {
+      text += " → " + PartyGame.nameOf(state, game.reveal.answer_id);
+    }
+    PartyView.setText("host-prompt", text);
+    if (game.step === "asking") {
+      PartyView.setText("host-progress", "已作答 " + game.answered + " / " + game.total);
+    } else {
+      PartyView.setText("host-progress", "");
+    }
+  }
 
   function onState(state) {
     current = state;
     PartyView.renderBasics(state);
     PartyView.renderInstruction(state.instructions.host, state);
-    advanceBtn.disabled = busy || !state.next_phase_label;
-    advanceBtn.textContent = state.next_phase_label ? "下一步：" + state.next_phase_label : "派對已結束";
+    renderHostGame(state);
+    renderButtons();
+    const asking = !!(state.game && state.game.step === "asking");
+    if (asking && !progressTimer) progressTimer = window.setInterval(fetchProgress, 3000);
+    if (!asking && progressTimer) { window.clearInterval(progressTimer); progressTimer = null; }
   }
 
-  const sync = startSync(code, { onState: onState });
+  async function fetchProgress() {
+    if (!current || !current.game || current.game.step !== "asking") return;
+    try {
+      const p = await PR.request("GET", "/api/rooms/" + code + "/progress");
+      if (p.step_no !== current.step_no) { sync.refresh(); return; }
+      PartyView.setText("host-progress", "已作答 " + p.answered + " / " + p.total);
+    } catch (e) { /* 下次再試 */ }
+  }
 
-  advanceBtn.addEventListener("click", async function () {
+  async function hostPost(path, okMessage) {
     if (!current || busy) return;
     busy = true;
-    advanceBtn.disabled = true;
+    renderButtons();
     msg.textContent = "";
     try {
-      const r = await PR.request("POST", "/api/rooms/" + code + "/advance", {
+      const r = await PR.request("POST", "/api/rooms/" + code + "/" + path, {
         headers: { "X-Host-Token": token },
-        body: { expected_index: current.phase_index },
+        body: { expected_step: current.step_no },
       });
-      if (!r.advanced) msg.textContent = "已經有人推進過了，畫面已更新";
+      const done = path === "advance" ? r.advanced : r.extended;
+      if (!done) msg.textContent = okMessage;
       busy = false;
       sync.accept(r.state);
     } catch (e) {
       msg.textContent = e.message;
       busy = false;
-      if (current) onState(current);
+      renderButtons();
     }
-  });
+  }
+
+  sync = startSync(code, { onState: onState, onProgress: fetchProgress });
+  advanceBtn.addEventListener("click", function () { hostPost("advance", "已經有人推進過了，畫面已更新"); });
+  extendBtn.addEventListener("click", function () { hostPost("extend", "這一步已經結束了，畫面已更新"); });
 })();

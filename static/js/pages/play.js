@@ -9,7 +9,28 @@
     return;
   }
 
-  startSync(code, {
+  const gameView = document.getElementById("game-view");
+  const boardView = document.getElementById("board-view");
+  const msg = document.getElementById("msg");
+  let sync = null;
+
+  async function submitChoice(choiceId) {
+    msg.textContent = "";
+    try {
+      const state = await PR.request("POST", "/api/rooms/" + code + "/respond", {
+        headers: { "X-Player-Token": token },
+        body: { choice_player_id: choiceId },
+      });
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* 不支援就略過 */ } }
+      sync.accept(state);
+    } catch (e) {
+      msg.textContent = e.message;
+      sync.refresh();
+      throw e;
+    }
+  }
+
+  sync = startSync(code, {
     headers: function () { return { "X-Player-Token": token }; },
     onState: function (state) {
       const me = state.me;
@@ -26,6 +47,17 @@
         PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
       }
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
+      const inGame = !!state.game;
+      const inBoard = state.phase === "leaderboard";
+      gameView.hidden = !inGame;
+      boardView.hidden = !inBoard;
+      document.getElementById("phase-block").hidden = inGame;
+      if (inGame && me) PartyGame.renderPlayer(state, gameView, submitChoice);
+      if (inBoard) {
+        PartyView.setText("my-rank", me && me.rank ? String(me.rank) : "-");
+        PartyView.setText("my-score", String(me ? me.score : 0));
+        PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 5);
+      }
     },
     onError: function (e) {
       if (e.status === 401) {

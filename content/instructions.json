@@ -2,52 +2,229 @@
   "_note": [
     "「現在要做什麼」提示條的文字（草稿，富毅可自由改說法）。",
     "key：階段 或 階段.小步驟（例如 gift_battle.card_window）；找不到就用 _default。",
-    "身分：screen（大螢幕）、host（主持人）、actor（輪到的人）、onboarding（還沒完成入場的人）、player（其他玩家）。",
+    "身分：screen（大螢幕）、host（主持人）、author（這題答案的作者）、actor（輪到的人）、onboarding（還沒完成入場的人）、player（其他玩家）。",
     "找不到某個身分的文字時，玩家類身分會退回 player。",
-    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數。",
+    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{next_action} 主持人主按鈕上的字、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數、{question} 題目、{prompt_no}／{prompt_count} 第幾題／共幾題、{answer} 答案作者（只在揭曉時有值）、{winners} 得票最高的人（只在揭曉時有值）。",
     "倒數秒數不用寫在文字裡，畫面會自動顯示。"
   ],
   "_default": {
-    "screen": {"title": "{phase}", "detail": "看主持人帶大家開始"},
-    "host": {"title": "{phase}", "detail": "這個階段的內容還在製作中，按「下一步」繼續"},
-    "player": {"title": "{phase}", "detail": "看大螢幕，等主持人帶大家開始"}
+    "screen": {
+      "title": "{phase}",
+      "detail": "看主持人帶大家開始"
+    },
+    "host": {
+      "title": "{phase}",
+      "detail": "這個階段的內容還在製作中，按「下一步」繼續"
+    },
+    "player": {
+      "title": "{phase}",
+      "detail": "看大螢幕，等主持人帶大家開始"
+    },
+    "onboarding": {
+      "title": "先完成入場",
+      "detail": "選頭像、簽名、回答 3 題後就能一起玩"
+    }
   },
   "lobby": {
-    "screen": {"title": "掃 QR 加入派對", "detail": "簽名會寫進這張聖誕卡 · 已入場 {ready} 人"},
-    "host": {"title": "等大家入場", "detail": "已入場 {ready} / {total} 人，人到齊後按「下一步」開始第一個遊戲"},
-    "onboarding": {"title": "完成入場", "detail": "選頭像、簽名、回答 3 題，就能拿到禮物號碼"},
-    "player": {"title": "把號碼寫在禮物吊牌上", "detail": "寫好後把禮物放到禮物區，等主持人開始"}
+    "screen": {
+      "title": "掃 QR 加入派對",
+      "detail": "簽名會寫進這張聖誕卡 · 已入場 {ready} 人"
+    },
+    "host": {
+      "title": "等大家入場",
+      "detail": "已入場 {ready} / {total} 人，人到齊後按「下一步」開始第一個遊戲"
+    },
+    "onboarding": {
+      "title": "完成入場",
+      "detail": "選頭像、簽名、回答 3 題，就能拿到禮物號碼"
+    },
+    "player": {
+      "title": "把號碼寫在禮物吊牌上",
+      "detail": "寫好後把禮物放到禮物區，等主持人開始"
+    }
+  },
+  "guess_who.asking": {
+    "screen": {
+      "title": "這句是誰寫的？",
+      "detail": "第 {prompt_no} / {prompt_count} 題 · 在手機上選人，猜中 +100"
+    },
+    "host": {
+      "title": "猜猜這是誰 · 第 {prompt_no} / {prompt_count} 題",
+      "detail": "等大家作答；可以「加 10 秒」或「提前結束」"
+    },
+    "author": {
+      "title": "這題是你的，保持撲克臉！",
+      "detail": "別讓大家看出來，每騙過一個人 +20"
+    },
+    "player": {
+      "title": "這句是誰寫的？",
+      "detail": "原題：{question}。選一個人，猜中 +100"
+    }
+  },
+  "guess_who.revealing": {
+    "screen": {
+      "title": "答案揭曉！是 {answer}",
+      "detail": "猜中的人 +100，{answer} 每騙過一個人 +20"
+    },
+    "host": {
+      "title": "第 {prompt_no} / {prompt_count} 題揭曉",
+      "detail": "大家看完後按「{next_action}」"
+    },
+    "author": {
+      "title": "被揭穿了！",
+      "detail": "看看你騙過了幾個人"
+    },
+    "player": {
+      "title": "答案揭曉！是 {answer}",
+      "detail": "看看你猜中了沒"
+    }
+  },
+  "guess_who.empty": {
+    "screen": {
+      "title": "猜猜這是誰",
+      "detail": "需要至少 2 位完成入場的玩家才能玩"
+    },
+    "host": {
+      "title": "沒有足夠的題目",
+      "detail": "至少要 2 位完成入場的玩家。按「{next_action}」跳過"
+    },
+    "player": {
+      "title": "猜猜這是誰",
+      "detail": "人數不夠，這個遊戲先跳過"
+    }
+  },
+  "most_likely.asking": {
+    "screen": {
+      "title": "{question}",
+      "detail": "第 {prompt_no} / {prompt_count} 題 · 在手機上投一個人，可以投自己"
+    },
+    "host": {
+      "title": "誰最可能 · 第 {prompt_no} / {prompt_count} 題",
+      "detail": "等大家投票；可以「加 10 秒」或「提前結束」"
+    },
+    "player": {
+      "title": "{question}",
+      "detail": "投一個人（可以投自己）。投中最後得主 +50"
+    }
+  },
+  "most_likely.revealing": {
+    "screen": {
+      "title": "得票最高：{winners}！",
+      "detail": "投給 {winners} 的人 +50"
+    },
+    "host": {
+      "title": "第 {prompt_no} / {prompt_count} 題揭曉",
+      "detail": "大家看完後按「{next_action}」"
+    },
+    "player": {
+      "title": "得票最高：{winners}！",
+      "detail": "看看你投中了沒"
+    }
+  },
+  "most_likely.empty": {
+    "screen": {
+      "title": "誰最可能",
+      "detail": "需要至少 2 位完成入場的玩家才能玩"
+    },
+    "host": {
+      "title": "人數不夠",
+      "detail": "至少要 2 位完成入場的玩家。按「{next_action}」跳過"
+    },
+    "player": {
+      "title": "誰最可能",
+      "detail": "人數不夠，這個遊戲先跳過"
+    }
   },
   "leaderboard": {
-    "screen": {"title": "排行榜", "detail": "看看誰領先！"},
-    "host": {"title": "排行榜", "detail": "大家看完後按「下一步」：{next}"},
-    "player": {"title": "排行榜", "detail": "看看你現在第幾名"}
+    "screen": {
+      "title": "排行榜",
+      "detail": "看看誰領先！"
+    },
+    "host": {
+      "title": "排行榜",
+      "detail": "大家看完後按「{next_action}」"
+    },
+    "player": {
+      "title": "排行榜",
+      "detail": "看看你現在第幾名"
+    }
   },
   "gift_battle.picking": {
-    "screen": {"title": "輪到 {actor} 拆禮物！", "detail": "選一份還沒拆的禮物，拿起來當眾拆開"},
-    "host": {"title": "輪到 {actor}", "detail": "等 {actor} 拆開後按「已拆」"},
-    "actor": {"title": "輪到你了！", "detail": "在手機上選一份禮物號碼，去桌上拿起來，當眾拆開"},
-    "player": {"title": "{actor} 正在選禮物", "detail": "等他拆開，準備好你的道具卡"}
+    "screen": {
+      "title": "輪到 {actor} 拆禮物！",
+      "detail": "選一份還沒拆的禮物，拿起來當眾拆開"
+    },
+    "host": {
+      "title": "輪到 {actor}",
+      "detail": "等 {actor} 拆開後按「已拆」"
+    },
+    "actor": {
+      "title": "輪到你了！",
+      "detail": "在手機上選一份禮物號碼，去桌上拿起來，當眾拆開"
+    },
+    "player": {
+      "title": "{actor} 正在選禮物",
+      "detail": "等他拆開，準備好你的道具卡"
+    }
   },
   "gift_battle.card_window": {
-    "screen": {"title": "{gift} 號拆開了！", "detail": "持卡的人 {seconds} 秒內可以出卡：搶奪、交換或保護，最快的那張生效"},
-    "host": {"title": "出卡時間", "detail": "等倒數結束，系統會自動結算"},
-    "actor": {"title": "看看有沒有人要搶你的禮物⋯", "detail": "你也可以出保護卡鎖住它"},
-    "player": {"title": "出卡時間！", "detail": "想要 {gift} 號就出搶奪卡，或用交換卡搗蛋"}
+    "screen": {
+      "title": "{gift} 號拆開了！",
+      "detail": "持卡的人 {seconds} 秒內可以出卡：搶奪、交換或保護，最快的那張生效"
+    },
+    "host": {
+      "title": "出卡時間",
+      "detail": "等倒數結束，系統會自動結算"
+    },
+    "actor": {
+      "title": "看看有沒有人要搶你的禮物⋯",
+      "detail": "你也可以出保護卡鎖住它"
+    },
+    "player": {
+      "title": "出卡時間！",
+      "detail": "想要 {gift} 號就出搶奪卡，或用交換卡搗蛋"
+    }
   },
   "gift_battle.resolving": {
-    "screen": {"title": "請照螢幕交換禮物", "detail": "交換好之後，主持人按「下一位」"},
-    "host": {"title": "確認大家換好禮物", "detail": "換好後按「下一位」"},
-    "player": {"title": "照大螢幕交換禮物", "detail": "看看你手上現在是幾號"}
+    "screen": {
+      "title": "請照螢幕交換禮物",
+      "detail": "交換好之後，主持人按「下一位」"
+    },
+    "host": {
+      "title": "確認大家換好禮物",
+      "detail": "換好後按「下一位」"
+    },
+    "player": {
+      "title": "照大螢幕交換禮物",
+      "detail": "看看你手上現在是幾號"
+    }
   },
   "gift_battle.last_chance": {
-    "screen": {"title": "最後機會！", "detail": "所有禮物都拆完了，{seconds} 秒內還能出最後一張卡"},
-    "host": {"title": "最後機會", "detail": "等倒數結束"},
-    "player": {"title": "最後機會！", "detail": "手上還有卡就趁現在出"}
+    "screen": {
+      "title": "最後機會！",
+      "detail": "所有禮物都拆完了，{seconds} 秒內還能出最後一張卡"
+    },
+    "host": {
+      "title": "最後機會",
+      "detail": "等倒數結束"
+    },
+    "player": {
+      "title": "最後機會！",
+      "detail": "手上還有卡就趁現在出"
+    }
   },
   "ended": {
-    "screen": {"title": "謝謝大家！", "detail": "聖誕快樂 🎄"},
-    "host": {"title": "派對結束", "detail": "辛苦了！"},
-    "player": {"title": "謝謝你來！", "detail": "聖誕快樂"}
+    "screen": {
+      "title": "謝謝大家！",
+      "detail": "聖誕快樂 🎄"
+    },
+    "host": {
+      "title": "派對結束",
+      "detail": "辛苦了！"
+    },
+    "player": {
+      "title": "謝謝你來！",
+      "detail": "聖誕快樂"
+    }
   }
 }

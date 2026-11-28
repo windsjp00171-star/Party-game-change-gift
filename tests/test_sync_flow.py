@@ -20,7 +20,7 @@ def _join(client, code, name="小美"):
 def _advance(client, code, host_token, expected):
     return client.post(
         f"/api/rooms/{code}/advance",
-        json={"expected_index": expected},
+        json={"expected_step": expected},
         headers={"X-Host-Token": host_token},
     )
 
@@ -111,7 +111,7 @@ def test_advance_requires_host_token(client):
     created = _create(client)
     code = created["code"]
     player = _join(client, code)
-    assert client.post(f"/api/rooms/{code}/advance", json={"expected_index": 0}).status_code == 403
+    assert client.post(f"/api/rooms/{code}/advance", json={"expected_step": 0}).status_code == 403
     assert _advance(client, code, player, 0).status_code == 403
     assert _advance(client, code, "wrong", 0).status_code == 403
 

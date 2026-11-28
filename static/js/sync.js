@@ -82,7 +82,8 @@
           render();
           // 剛連上（或重連成功）時補拿一次，避免斷線期間漏掉的廣播
           if (status === "SUBSCRIBED") refresh();
-        }
+        },
+        opts.onProgress
       );
     }
 
