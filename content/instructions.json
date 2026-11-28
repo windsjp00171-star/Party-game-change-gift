@@ -1,0 +1,53 @@
+{
+  "_note": [
+    "「現在要做什麼」提示條的文字（草稿，富毅可自由改說法）。",
+    "key：階段 或 階段.小步驟（例如 gift_battle.card_window）；找不到就用 _default。",
+    "身分：screen（大螢幕）、host（主持人）、actor（輪到的人）、onboarding（還沒完成入場的人）、player（其他玩家）。",
+    "找不到某個身分的文字時，玩家類身分會退回 player。",
+    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數。",
+    "倒數秒數不用寫在文字裡，畫面會自動顯示。"
+  ],
+  "_default": {
+    "screen": {"title": "{phase}", "detail": "看主持人帶大家開始"},
+    "host": {"title": "{phase}", "detail": "這個階段的內容還在製作中，按「下一步」繼續"},
+    "player": {"title": "{phase}", "detail": "看大螢幕，等主持人帶大家開始"}
+  },
+  "lobby": {
+    "screen": {"title": "掃 QR 加入派對", "detail": "簽名會寫進這張聖誕卡 · 已入場 {ready} 人"},
+    "host": {"title": "等大家入場", "detail": "已入場 {ready} / {total} 人，人到齊後按「下一步」開始第一個遊戲"},
+    "onboarding": {"title": "完成入場", "detail": "選頭像、簽名、回答 3 題，就能拿到禮物號碼"},
+    "player": {"title": "把號碼寫在禮物吊牌上", "detail": "寫好後把禮物放到禮物區，等主持人開始"}
+  },
+  "leaderboard": {
+    "screen": {"title": "排行榜", "detail": "看看誰領先！"},
+    "host": {"title": "排行榜", "detail": "大家看完後按「下一步」：{next}"},
+    "player": {"title": "排行榜", "detail": "看看你現在第幾名"}
+  },
+  "gift_battle.picking": {
+    "screen": {"title": "輪到 {actor} 拆禮物！", "detail": "選一份還沒拆的禮物，拿起來當眾拆開"},
+    "host": {"title": "輪到 {actor}", "detail": "等 {actor} 拆開後按「已拆」"},
+    "actor": {"title": "輪到你了！", "detail": "在手機上選一份禮物號碼，去桌上拿起來，當眾拆開"},
+    "player": {"title": "{actor} 正在選禮物", "detail": "等他拆開，準備好你的道具卡"}
+  },
+  "gift_battle.card_window": {
+    "screen": {"title": "{gift} 號拆開了！", "detail": "持卡的人 {seconds} 秒內可以出卡：搶奪、交換或保護，最快的那張生效"},
+    "host": {"title": "出卡時間", "detail": "等倒數結束，系統會自動結算"},
+    "actor": {"title": "看看有沒有人要搶你的禮物⋯", "detail": "你也可以出保護卡鎖住它"},
+    "player": {"title": "出卡時間！", "detail": "想要 {gift} 號就出搶奪卡，或用交換卡搗蛋"}
+  },
+  "gift_battle.resolving": {
+    "screen": {"title": "請照螢幕交換禮物", "detail": "交換好之後，主持人按「下一位」"},
+    "host": {"title": "確認大家換好禮物", "detail": "換好後按「下一位」"},
+    "player": {"title": "照大螢幕交換禮物", "detail": "看看你手上現在是幾號"}
+  },
+  "gift_battle.last_chance": {
+    "screen": {"title": "最後機會！", "detail": "所有禮物都拆完了，{seconds} 秒內還能出最後一張卡"},
+    "host": {"title": "最後機會", "detail": "等倒數結束"},
+    "player": {"title": "最後機會！", "detail": "手上還有卡就趁現在出"}
+  },
+  "ended": {
+    "screen": {"title": "謝謝大家！", "detail": "聖誕快樂 🎄"},
+    "host": {"title": "派對結束", "detail": "辛苦了！"},
+    "player": {"title": "謝謝你來！", "detail": "聖誕快樂"}
+  }
+}

@@ -2,6 +2,13 @@
 {% block title %}派對房 · {{ code }}{% endblock %}
 {% block content %}
 <main class="wrap" data-code="{{ code }}">
+  <section id="instruction" class="instruction" aria-live="polite" hidden>
+    <div class="instr-text">
+      <p id="instr-title" class="instr-title"></p>
+      <p id="instr-detail" class="instr-detail"></p>
+    </div>
+    <p id="countdown" class="countdown" hidden></p>
+  </section>
   <p class="label"><span id="me-avatar"></span> 嗨，<strong id="me">⋯</strong></p>
   <p class="label">目前階段</p>
   <p id="phase" class="phase-lg">讀取中⋯</p>

@@ -8,6 +8,7 @@
   --card: rgba(255, 248, 231, 0.08);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -51,7 +52,7 @@ input {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* 大螢幕：字級加大，後排也看得到 */
-.screen .screen-layout { display: flex; flex-wrap: wrap; gap: 48px; padding: 48px; min-height: 100vh; align-items: center; }
+.screen .screen-layout { display: flex; flex-wrap: wrap; gap: 48px; padding: 48px 48px 72px; min-height: 100vh; align-items: center; }
 .screen .screen-main { flex: 1 1 480px; min-width: 0; font-size: 32px; }
 .screen .screen-side { flex: 0 1 360px; text-align: center; }
 .screen .phase-xl { font-size: clamp(56px, 9vw, 128px); font-weight: 800; margin: 0; line-height: 1.1; }
@@ -118,3 +119,26 @@ h1 { font-size: 28px; margin: 8px 0 12px; }
 .screen-count { font-size: 36px; margin: 8px 0; }
 .screen-reminder { font-size: 26px; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .sig-cell.pop { animation: none; } }
+
+/* ---------- 「現在要做什麼」提示條 ---------- */
+.instruction {
+  display: flex; align-items: center; gap: 16px; background: var(--fg); color: #3A2A1A;
+  border-radius: 14px; padding: 14px 18px; margin: 0 0 16px; box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+}
+.instruction[hidden] { display: none; }
+.instr-text { flex: 1; min-width: 0; }
+.instr-title { margin: 0; font-size: 24px; font-weight: 800; color: var(--accent); }
+.instr-detail { margin: 2px 0 0; font-size: 17px; }
+.countdown {
+  margin: 0; flex: none; min-width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--fg);
+  display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800;
+}
+.countdown[hidden] { display: none; }
+.countdown.urgent { animation: urgent 0.5s ease-in-out infinite alternate; }
+@keyframes urgent { from { transform: scale(1); } to { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .countdown.urgent { animation: none; } }
+.screen .instruction { flex: 1 1 100%; padding: 24px 36px; border-radius: 18px; }
+.screen .instr-title { font-size: 56px; }
+.screen .instr-detail { font-size: 32px; }
+.screen .countdown { min-width: 120px; height: 120px; font-size: 64px; }
+.screen .screen-layout { align-content: flex-start; }

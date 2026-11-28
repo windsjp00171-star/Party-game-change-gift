@@ -18,6 +18,7 @@
   function onState(state) {
     current = state;
     PartyView.renderBasics(state);
+    PartyView.renderInstruction(state.instructions.host, state);
     advanceBtn.disabled = busy || !state.next_phase_label;
     advanceBtn.textContent = state.next_phase_label ? "下一步：" + state.next_phase_label : "派對已結束";
   }

@@ -60,7 +60,38 @@
     });
   }
 
+  // ---------- 「現在要做什麼」提示條與倒數 ----------
+  // 倒數用伺服器時間校正：每次拿到 state 就記下「伺服器時間 − 本機時間」的差。
+  let clockOffset = 0;
+  let deadlineMs = null;
+  let ticker = null;
+
+  function tick() {
+    const el = document.getElementById("countdown");
+    if (!el) return;
+    if (deadlineMs === null) { el.hidden = true; return; }
+    const left = Math.max(0, Math.ceil((deadlineMs - (Date.now() + clockOffset)) / 1000));
+    el.hidden = false;
+    el.textContent = String(left);
+    el.classList.toggle("urgent", left <= 5);
+  }
+
+  function renderInstruction(instr, state) {
+    const box = document.getElementById("instruction");
+    if (!box) return;
+    box.hidden = !instr;
+    if (instr) {
+      setText("instr-title", instr.title);
+      setText("instr-detail", instr.detail);
+    }
+    if (state.server_time) clockOffset = Date.parse(state.server_time) - Date.now();
+    deadlineMs = state.deadline ? Date.parse(state.deadline) : null;
+    if (!ticker) ticker = window.setInterval(tick, 250);
+    tick();
+  }
+
   window.PartyView = {
+    renderInstruction: renderInstruction,
     AVATARS: AVATARS, AVATAR_LABELS: AVATAR_LABELS, PEN_COLORS: PEN_COLORS,
     setText: setText, avatarIcon: avatarIcon, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
   };

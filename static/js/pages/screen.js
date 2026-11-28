@@ -64,6 +64,7 @@
   startSync(code, {
     onState: function (state) {
       PartyView.renderBasics(state);
+      PartyView.renderInstruction(state.instructions.screen, state);
       const inLobby = state.phase === "lobby";
       lobbyView.hidden = !inLobby;
       phaseView.hidden = inLobby;

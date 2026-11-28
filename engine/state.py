@@ -5,7 +5,7 @@
 """
 from datetime import datetime, timezone
 
-from engine import lobby, playbook, rooms
+from engine import instructions, lobby, playbook, rooms
 
 
 def build_state(room: dict, player: dict | None = None) -> dict:
@@ -15,6 +15,7 @@ def build_state(room: dict, player: dict | None = None) -> dict:
     players = rooms.list_players(room)
     next_phase = seq[idx + 1] if idx + 1 < len(seq) else None
     mode = lobby.gift_mode(room)
+    instr = instructions.build(room, players, player)
     return {
         "code": room["code"],
         "version": room["version"],
@@ -34,17 +35,19 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         ],
         "player_count": len(players),
         "ready_count": sum(1 for p in players if p.get("onboarded_at")),
-        "me": _me(player) if player else None,
+        "instructions": {"screen": instr["screen"], "host": instr["host"]},
+        "me": _me(player, instr["me"]) if player else None,
     }
 
 
-def _me(player: dict) -> dict:
+def _me(player: dict, instruction: dict | None) -> dict:
     step = lobby.onboarding_step(player)
     me = {
         "id": player["id"],
         "nickname": player["nickname"],
         "avatar": player.get("avatar"),
         "onboarding_step": step,
+        "instruction": instruction,
         "gifts": lobby.player_gifts(player) if step == "done" else [],
     }
     if step == "answers":

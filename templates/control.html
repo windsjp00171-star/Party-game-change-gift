@@ -4,6 +4,13 @@
 <main class="wrap" data-code="{{ code }}">
   <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開控制台。</p>
   <div id="host-ui" hidden>
+  <section id="instruction" class="instruction" aria-live="polite" hidden>
+    <div class="instr-text">
+      <p id="instr-title" class="instr-title"></p>
+      <p id="instr-detail" class="instr-detail"></p>
+    </div>
+    <p id="countdown" class="countdown" hidden></p>
+  </section>
     <a class="btn ghost" href="/join/{{ code }}">我也要玩</a>
     <p class="label">房號 <strong>{{ code }}</strong> · <span id="gift-mode"></span></p>
     <p class="label">目前階段</p>

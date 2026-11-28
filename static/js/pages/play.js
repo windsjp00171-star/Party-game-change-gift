@@ -19,6 +19,7 @@
         return;
       }
       PartyView.renderBasics(state);
+      PartyView.renderInstruction(me ? me.instruction : null, state);
       if (me) {
         PartyView.setText("me", me.nickname);
         PartyView.setText("me-avatar", PartyView.avatarIcon(me.avatar));
