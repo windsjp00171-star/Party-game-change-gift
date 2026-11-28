@@ -78,7 +78,7 @@ def find_player_by_token(room: dict, token: str) -> dict | None:
 def list_players(room: dict) -> list[dict]:
     res = (
         supabase.table("players")
-        .select("id,nickname,created_at")
+        .select("id,nickname,avatar,onboarded_at,created_at")
         .eq("room_id", room["id"])
         .order("created_at")
         .execute()
@@ -96,10 +96,19 @@ def _bump_version(room: dict) -> int:
     return version
 
 
-def create_room(script: str = "christmas") -> tuple[dict, str]:
-    """開房。回傳 (room, host_token 原文)。host_token 原文只在這裡出現一次。"""
+def create_room(script: str = "christmas", gift_mode: str | None = None) -> tuple[dict, str]:
+    """開房。回傳 (room, host_token 原文)。host_token 原文只在這裡出現一次。
+
+    gift_mode：交換禮物模式（classic / heaven_hell_rounds / heaven_hell_mixed），不給就用劇本預設。
+    """
+    from engine import lobby  # 避免循環匯入
+
     if not playbook.exists(script):
         raise RoomError("找不到這個劇本")
+    if gift_mode is None:
+        gift_mode = lobby.default_gift_mode(script)
+    if gift_mode not in lobby.GIFT_MODES:
+        raise RoomError("不明的交換禮物模式")
     for _ in range(5):
         token = new_token()
         try:
@@ -112,6 +121,7 @@ def create_room(script: str = "christmas") -> tuple[dict, str]:
                         "script": script,
                         "phase": "lobby",
                         "phase_data": _initial_phase_data(),
+                        "settings": {"gift_mode": gift_mode},
                     }
                 )
                 .execute()
@@ -209,29 +219,3 @@ def maybe_auto_advance(room: dict) -> dict:
         return room
     room, _ = advance(room, int(data.get("idx", 0)), trigger="timer")
     return room
-
-
-# ---------- 對外狀態 ----------
-
-def build_state(room: dict, player: dict | None = None) -> dict:
-    """GET /state 回傳的內容。只放公開資訊；之後各階段的私人資訊放在 me 底下。"""
-    seq = playbook.phases(room["script"])
-    data = room.get("phase_data") or {}
-    idx = int(data.get("idx", 0))
-    players = list_players(room)
-    next_phase = seq[idx + 1] if idx + 1 < len(seq) else None
-    return {
-        "code": room["code"],
-        "version": room["version"],
-        "phase": room["phase"],
-        "phase_label": playbook.PHASE_LABELS[room["phase"]],
-        "phase_index": idx,
-        "phase_count": len(seq),
-        "next_phase_label": playbook.PHASE_LABELS[next_phase] if next_phase else None,
-        "step": data.get("step"),
-        "deadline": data.get("deadline"),
-        "server_time": _now().isoformat(),
-        "players": [{"id": p["id"], "nickname": p["nickname"]} for p in players],
-        "player_count": len(players),
-        "me": {"id": player["id"], "nickname": player["nickname"]} if player else None,
-    }

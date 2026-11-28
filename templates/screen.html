@@ -3,22 +3,33 @@
 {% block body_class %}screen{% endblock %}
 {% block content %}
 <main class="screen-layout" data-code="{{ code }}">
-  <section class="screen-main">
+  <section id="lobby-view" class="screen-lobby" hidden>
+    <div class="xmas-card">
+      <p class="xmas-title">Merry Christmas</p>
+      <p class="xmas-sub"><span id="card-date"></span> · 房號 {{ code }}</p>
+      <div id="sig-grid" class="sig-grid"></div>
+      <p id="sig-empty" class="xmas-empty">掃右邊的 QR 加入，你的簽名會寫在這裡</p>
+    </div>
+    <aside class="screen-side">
+      <img class="qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="掃描加入房間 {{ code }}" width="320" height="320">
+      <p class="code">{{ code }}</p>
+      <p class="screen-count">已入場 <span id="ready-count">0</span> 人</p>
+      <p id="gift-reminder" class="screen-reminder">手機上會出現你的禮物號碼<br>請寫在禮物吊牌上</p>
+    </aside>
+  </section>
+
+  <section id="phase-view" class="screen-main" hidden>
     <p class="label">目前階段</p>
     <p id="phase" class="phase-xl">讀取中⋯</p>
     <p id="phase-progress" class="muted"></p>
     <p class="label">已加入 <span id="count">0</span> 人</p>
     <ul id="players" class="chips"></ul>
   </section>
-  <aside class="screen-side">
-    <img class="qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="掃描加入房間 {{ code }}" width="320" height="320">
-    <p class="code">{{ code }}</p>
-    <p class="muted small">{{ join_url }}</p>
-  </aside>
   <p id="sync-status" class="sync-status"></p>
 </main>
 {% endblock %}
 {% block scripts %}
 {% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/signature.js') }}"></script>
 <script src="{{ url_for('static', filename='js/pages/screen.js') }}"></script>
 {% endblock %}

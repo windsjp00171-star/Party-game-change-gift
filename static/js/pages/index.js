@@ -7,7 +7,8 @@
     createBtn.disabled = true;
     msg.textContent = "";
     try {
-      const r = await PR.request("POST", "/api/rooms", { body: {} });
+      const picked = document.querySelector("input[name=gift_mode]:checked");
+      const r = await PR.request("POST", "/api/rooms", { body: { gift_mode: picked ? picked.value : "classic" } });
       PR.storage.set(PR.keys.host(r.code), r.host_token);
       // token 同時放在網址 # 後面當備援（# 後面不會送到伺服器），控制台讀到後會立刻清掉
       window.location.href = "/host/" + r.code + "/control#k=" + encodeURIComponent(r.host_token);

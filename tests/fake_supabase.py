@@ -5,7 +5,12 @@ from datetime import datetime, timedelta, timezone
 
 from postgrest.exceptions import APIError
 
-UNIQUE = {"rooms": ["code"], "players": ["token_hash"]}
+UNIQUE = {
+    "rooms": [("code",)],
+    "players": [("token_hash",)],
+    "gifts": [("room_id", "number")],
+    "intro_answers": [("player_id", "question_key")],
+}
 
 
 def _now():
@@ -20,8 +25,12 @@ def _defaults(table):
             script="christmas", phase="lobby", phase_data={}, version=1,
             expires_at=(now + timedelta(hours=24)).isoformat(),
         )
+    if table == "rooms":
+        base.update(settings={})
     if table == "players":
-        base.update(avatar=None, signature_strokes=None, score=0, last_seen_at=None)
+        base.update(avatar=None, signature_strokes=None, score=0, last_seen_at=None, onboarded_at=None)
+    if table == "gifts":
+        base.update(kind="normal", holder_player_id=None, opened=False, times_stolen=0, shielded=False)
     return base
 
 
@@ -56,8 +65,8 @@ class _Query:
         self.filters.append(lambda r: r.get(col) is not None and r[col] > val)
         return self
 
-    def order(self, col):
-        self._order = col
+    def order(self, col, desc=False):
+        self._order, self._desc = col, desc
         return self
 
     def limit(self, n):
@@ -71,13 +80,19 @@ class _Query:
         self.db.calls.append((self.table, self.op))
         rows = self.db.tables.setdefault(self.table, [])
         if self.op == "insert":
-            row = _defaults(self.table)
-            row.update(copy.deepcopy(self.payload))
-            for col in UNIQUE.get(self.table, []):
-                if any(r[col] == row[col] for r in rows):
-                    raise APIError({"message": "duplicate", "code": "23505", "hint": None, "details": None})
-            rows.append(row)
-            return _Result([copy.deepcopy(row)])
+            payloads = self.payload if isinstance(self.payload, list) else [self.payload]
+            new = []
+            for p in payloads:
+                row = _defaults(self.table)
+                row.update(copy.deepcopy(p))
+                for cols in UNIQUE.get(self.table, []):
+                    key = tuple(row.get(c) for c in cols)
+                    if any(tuple(r.get(c) for c in cols) == key for r in rows + new):
+                        # 和 PostgREST 一樣：一次 insert 多筆時，有一筆衝突就整批不寫入
+                        raise APIError({"message": "duplicate", "code": "23505", "hint": None, "details": None})
+                new.append(row)
+            rows.extend(new)
+            return _Result(copy.deepcopy(new))
         if self.op == "update":
             hook = self.db.before_update.pop(0) if self.db.before_update else None
             if hook:
@@ -88,7 +103,7 @@ class _Query:
             return _Result([copy.deepcopy(r) for r in matched])
         out = self._match()
         if self._order:
-            out = sorted(out, key=lambda r: r[self._order])
+            out = sorted(out, key=lambda r: r[self._order], reverse=getattr(self, "_desc", False))
         if self._limit is not None:
             out = out[: self._limit]
         if self.cols != "*":

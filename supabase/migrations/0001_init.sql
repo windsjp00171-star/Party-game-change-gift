@@ -20,6 +20,7 @@ create table public.rooms (
                   check (phase in ('lobby','guess_who','most_likely','leaderboard',
                                    'deal_cards','gift_battle','awards','ended')),
   phase_data      jsonb not null default '{}'::jsonb,  -- idx（劇本中的階段序號）、step、deadline 等
+  settings        jsonb not null default '{}'::jsonb,  -- 開房時的選擇，例如 gift_mode
   version         bigint not null default 1,
   created_at      timestamptz not null default now(),
   expires_at      timestamptz not null default now() + interval '24 hours'
@@ -36,6 +37,7 @@ create table public.players (
   token_hash        text not null unique,
   score             integer not null default 0,
   last_seen_at      timestamptz,
+  onboarded_at      timestamptz,  -- 完成入場流程（頭像、簽名、三題、拿到禮物號碼）的時間
   created_at        timestamptz not null default now()
 );
 create index players_room_id_idx on public.players (room_id, created_at);

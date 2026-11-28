@@ -2,7 +2,11 @@
 
 聖誕交換禮物＋派對破冰遊戲房間。規格見 [`docs/SPEC.md`](docs/SPEC.md)，開發規範見 [`CLAUDE.md`](CLAUDE.md)。
 
-目前進度：**里程碑 1：骨架與同步**。只有空殼階段，用來驗證「大螢幕＋主持手機＋玩家手機」能同步切換階段、鎖屏或斷網回來能接上。
+目前進度：
+- **里程碑 1：骨架與同步**：開房、加入、主持人推進、即時同步與斷線重連。
+- **里程碑 2：入場簽名**：開房選交換模式 → 玩家選頭像、手寫簽名、匿名回答 3 題、拿到禮物號碼；大螢幕聖誕卡照原速重播簽名。
+
+入場三題的題庫在 `content/intro_questions.json`（草稿，可自由改）。
 
 ## 結構
 
@@ -71,15 +75,29 @@ cp .env.example .env      # 填入上面三個值，SECRET_KEY 隨便填一串�
 - 「即時連線中」：廣播正常，切換應在 1～2 秒內。
 - 「…重連中」或「只靠輪詢」：廣播沒接上，但最多 10 秒內還是會更新。看到這個請告訴我。
 
-## API（里程碑 1）
+## 五、手機實測步驟（里程碑 2：入場簽名）
+
+1. 主持手機開房時選一種交換玩法（一般版／天堂地獄分輪／天堂地獄混池）。
+2. 大螢幕停在入場階段時，會顯示一張空白聖誕卡與 QR。
+3. 玩家手機掃碼 → 暱稱 → 選頭像 → 用手指簽名 → 回答 3 題 → 看到禮物號碼（天堂地獄版會有金、黑兩個號碼）。
+4. 每位玩家簽完名，大螢幕卡片上應照原本的速度一筆一筆寫出他的簽名。
+5. 控制台名單：完成入場的人有 ✓，還在填的人顯示「入場中」。
+6. 簽到一半把分頁關掉再掃 QR，應回到剛才那一步繼續，不會重來。
+7. 同時兩、三個人一起按送出，禮物號碼不會重複。
+
+## API
 
 | 方法 | 路徑 | 權限 | 說明 |
 | --- | --- | --- | --- |
-| POST | `/api/rooms` | — | 開房，回 `code`、`host_token`（只出現這一次） |
+| POST | `/api/rooms` | — | 開房，body 可帶 `gift_mode`；回 `code`、`host_token`（只出現這一次） |
 | GET | `/api/rooms/<code>/state` | 可帶 `X-Player-Token` | 完整狀態；帶 token 時多一個 `me` |
 | GET | `/api/rooms/<code>/version` | — | 只回版本號，給輪詢用 |
 | POST | `/api/rooms/<code>/players` | — | 加入，回 `player_token` |
 | POST | `/api/rooms/<code>/advance` | `X-Host-Token` | 推進一格，body `{"expected_index": n}`；重複呼叫不會跳兩格 |
+| POST | `/api/rooms/<code>/me/avatar` | `X-Player-Token` | 選頭像 `{"avatar": "tree"}` |
+| POST | `/api/rooms/<code>/me/signature` | `X-Player-Token` | 簽名筆畫 `{"strokes": [[[x, y, t], …], …]}`（座標 0～1、t 毫秒） |
+| POST | `/api/rooms/<code>/me/answers` | `X-Player-Token` | 三題答案 `{"answers": {key: 文字}}`，成功後發禮物號碼 |
+| GET | `/api/rooms/<code>/signatures` | — | 大螢幕聖誕卡用的所有簽名筆畫 |
 
 所有 POST 都要帶 Flask-WTF 的 `X-CSRFToken` header（頁面 `<meta name="csrf-token">`）。
 

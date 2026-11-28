@@ -2,11 +2,18 @@
 {% block title %}派對房 · {{ code }}{% endblock %}
 {% block content %}
 <main class="wrap" data-code="{{ code }}">
-  <p class="label">嗨，<strong id="me">⋯</strong></p>
+  <p class="label"><span id="me-avatar"></span> 嗨，<strong id="me">⋯</strong></p>
   <p class="label">目前階段</p>
   <p id="phase" class="phase-lg">讀取中⋯</p>
   <p id="phase-progress" class="muted"></p>
-  <p class="muted">房間裡有 <span id="count">0</span> 人</p>
+
+  <section id="lobby-view" class="card" hidden>
+    <p>你的禮物號碼：</p>
+    <div id="gift-tags" class="gift-tags"></div>
+    <p class="muted">等大家入場，主持人準備好就會開始。</p>
+  </section>
+
+  <p class="muted">房間裡有 <span id="count">0</span> 人，已入場 <span id="ready-count">0</span> 人</p>
   <p id="msg" class="error" role="alert"></p>
   <p id="sync-status" class="sync-status"></p>
 </main>

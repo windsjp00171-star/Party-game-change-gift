@@ -5,6 +5,15 @@
   <section class="card">
     <h2>我是主持人</h2>
     <p class="muted">用你的手機開房，這支手機就是主持控制台。</p>
+    <fieldset class="choices">
+      <legend>交換禮物玩法</legend>
+      <label class="choice"><input type="radio" name="gift_mode" value="classic" checked>
+        <span><strong>一般版</strong><br><small>每人帶 1 份禮物</small></span></label>
+      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_rounds">
+        <span><strong>天堂地獄（分輪）</strong><br><small>每人帶 1 好 1 爛，先搶天堂、再推地獄</small></span></label>
+      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_mixed">
+        <span><strong>天堂地獄（混池）</strong><br><small>每人帶 1 好 1 爛，混在一起，拆開才知道</small></span></label>
+    </fieldset>
     <button id="create-room" class="btn big" type="button">開新派對</button>
   </section>
   <section class="card">

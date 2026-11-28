@@ -1,8 +1,9 @@
 """JSON API。權限一律由 routes/decorators.py 的裝飾器處理。"""
 from flask import Blueprint, g, jsonify, request
 
-from engine import rooms
-from routes.decorators import host_required, player_optional, room_required
+from engine import lobby, rooms
+from engine.state import build_state
+from routes.decorators import host_required, player_optional, player_required, room_required
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -22,7 +23,8 @@ def _no_cache(resp):
 
 @bp.post("/rooms")
 def create_room():
-    room, host_token = rooms.create_room()
+    body = request.get_json(silent=True) or {}
+    room, host_token = rooms.create_room(gift_mode=body.get("gift_mode"))
     return jsonify(code=room["code"], host_token=host_token), 201
 
 
@@ -33,7 +35,7 @@ def room_state(code):
     room = rooms.maybe_auto_advance(g.room)
     if g.player is not None:
         rooms.touch_player(g.player)
-    return jsonify(rooms.build_state(room, g.player))
+    return jsonify(build_state(room, g.player))
 
 
 @bp.get("/rooms/<code>/version")
@@ -60,4 +62,44 @@ def advance_room(code):
     if not isinstance(expected, int) or isinstance(expected, bool):
         raise rooms.RoomError("缺少 expected_index")
     room, advanced = rooms.advance(g.room, expected, trigger="host")
-    return jsonify(advanced=advanced, state=rooms.build_state(room))
+    return jsonify(advanced=advanced, state=build_state(room))
+
+
+# ---------- 入場流程（玩家自己的資料） ----------
+
+def _me_state(code):
+    """寫入後回傳最新狀態，手機不用等廣播就能進下一步。"""
+    room = rooms.get_room(code)
+    player = rooms.find_player_by_token(room, request.headers.get("X-Player-Token", ""))
+    return jsonify(build_state(room, player))
+
+
+@bp.post("/rooms/<code>/me/avatar")
+@player_required
+def set_avatar(code):
+    body = request.get_json(silent=True) or {}
+    lobby.set_avatar(g.room, g.player, body.get("avatar", ""))
+    return _me_state(code)
+
+
+@bp.post("/rooms/<code>/me/signature")
+@player_required
+def set_signature(code):
+    body = request.get_json(silent=True) or {}
+    lobby.set_signature(g.room, g.player, body.get("strokes"))
+    return _me_state(code)
+
+
+@bp.post("/rooms/<code>/me/answers")
+@player_required
+def submit_answers(code):
+    body = request.get_json(silent=True) or {}
+    lobby.submit_answers(g.room, g.player, body.get("answers"))
+    return _me_state(code)
+
+
+@bp.get("/rooms/<code>/signatures")
+@room_required
+def room_signatures(code):
+    """大螢幕聖誕卡用的簽名筆畫（公開展示用，不含任何答案）。"""
+    return jsonify(signatures=lobby.signatures(g.room))

@@ -12,6 +12,7 @@
 <body class="{% block body_class %}{% endblock %}">
   {% block content %}{% endblock %}
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/view.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

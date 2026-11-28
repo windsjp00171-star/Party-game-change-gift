@@ -11,11 +11,12 @@ from tests.fake_supabase import FakeSupabase  # noqa: E402
 
 @pytest.fixture
 def fake(monkeypatch):
-    from engine import rooms
+    from engine import lobby, rooms
 
     db = FakeSupabase()
     db.broadcasts = []
     monkeypatch.setattr(rooms, "supabase", db)
+    monkeypatch.setattr(lobby, "supabase", db)
     monkeypatch.setattr(rooms, "broadcast_version", lambda code, v: db.broadcasts.append((code, v)) or True)
     return db
 

@@ -2,16 +2,53 @@
 {% block title %}加入派對 · {{ code }}{% endblock %}
 {% block content %}
 <main class="wrap" data-code="{{ code }}">
-  <h1>加入派對</h1>
   <p class="label">房號 <strong>{{ code }}</strong></p>
-  <form id="join-form" class="card">
-    <label for="nickname">你的暱稱</label>
-    <input id="nickname" name="nickname" maxlength="12" autocomplete="nickname" required>
-    <button class="btn big" type="submit">加入</button>
-  </form>
+
+  <section id="step-nickname" class="step" hidden>
+    <h1>加入派對</h1>
+    <form id="nickname-form" class="card">
+      <label for="nickname">你的暱稱</label>
+      <input id="nickname" name="nickname" maxlength="12" autocomplete="nickname" required>
+      <button class="btn big" type="submit">下一步</button>
+    </form>
+  </section>
+
+  <section id="step-avatar" class="step" hidden>
+    <h1>選一個頭像</h1>
+    <div id="avatar-grid" class="avatar-grid" role="group" aria-label="頭像"></div>
+  </section>
+
+  <section id="step-signature" class="step" hidden>
+    <h1>用手指簽名</h1>
+    <p class="muted">你的簽名會一筆一筆寫進大螢幕上的聖誕卡。</p>
+    <canvas id="sig-pad" class="sig-pad" aria-label="簽名區"></canvas>
+    <div class="row">
+      <button id="sig-clear" class="btn ghost-inline" type="button">清除重簽</button>
+      <button id="sig-done" class="btn" type="button">簽好了</button>
+    </div>
+  </section>
+
+  <section id="step-answers" class="step" hidden>
+    <h1>匿名回答 3 題</h1>
+    <p class="muted">沒有人會知道是你寫的⋯⋯除非大家猜中。寫得越意外越好！</p>
+    <form id="answers-form">
+      <div id="answers-fields"></div>
+      <button class="btn big" type="submit">送出</button>
+    </form>
+  </section>
+
+  <section id="step-done" class="step" hidden>
+    <h1>入場完成！</h1>
+    <p>請把號碼寫在你帶來的禮物吊牌上：</p>
+    <div id="gift-tags" class="gift-tags"></div>
+    <p id="gift-hint" class="muted"></p>
+    <a id="go-play" class="btn big" href="/play/{{ code }}">進入派對</a>
+  </section>
+
   <p id="msg" class="error" role="alert"></p>
 </main>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/signature.js') }}"></script>
 <script src="{{ url_for('static', filename='js/pages/join.js') }}"></script>
 {% endblock %}

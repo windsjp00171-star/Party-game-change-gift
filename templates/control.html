@@ -5,7 +5,7 @@
   <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開控制台。</p>
   <div id="host-ui" hidden>
     <a class="btn ghost" href="/join/{{ code }}">我也要玩</a>
-    <p class="label">房號 <strong>{{ code }}</strong></p>
+    <p class="label">房號 <strong>{{ code }}</strong> · <span id="gift-mode"></span></p>
     <p class="label">目前階段</p>
     <p id="phase" class="phase-lg">讀取中⋯</p>
     <p id="phase-progress" class="muted"></p>
@@ -13,7 +13,8 @@
     <p id="msg" class="error" role="alert"></p>
 
     <section class="card">
-      <h2>已加入 <span id="count">0</span> 人</h2>
+      <h2>已入場 <span id="ready-count">0</span> / <span id="count">0</span> 人</h2>
+      <p class="muted small">✓ = 已簽名、答完三題、拿到禮物號碼</p>
       <ul id="players" class="chips"></ul>
     </section>
 

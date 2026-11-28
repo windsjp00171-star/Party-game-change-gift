@@ -12,12 +12,22 @@
   startSync(code, {
     headers: function () { return { "X-Player-Token": token }; },
     onState: function (state) {
+      const me = state.me;
+      if (me && me.onboarding_step !== "done") {
+        // 還沒完成入場（例如中途加入、簽到一半關掉）：回入場流程
+        window.location.replace("/join/" + code);
+        return;
+      }
       PartyView.renderBasics(state);
-      if (state.me) PartyView.setText("me", state.me.nickname);
+      if (me) {
+        PartyView.setText("me", me.nickname);
+        PartyView.setText("me-avatar", PartyView.avatarIcon(me.avatar));
+        PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
+      }
+      document.getElementById("lobby-view").hidden = state.phase !== "lobby";
     },
     onError: function (e) {
       if (e.status === 401) {
-        // 伺服器不認得這個 token（例如房間重開了）：清掉，回加入頁
         PR.storage.remove(playerKey);
         window.location.replace("/join/" + code);
       }
