@@ -47,7 +47,8 @@ def enter(room: dict, phase: str, base: dict, players: list[dict]) -> dict:
     prompts = REGISTRY[phase].setup(room, params(room, phase), players)
     if not prompts:
         return {**base, "step": "empty"}
-    return start_prompt(room, phase, base, prompts, 1)
+    # 先停在「規則說明」，主持人講完才出第 1 題
+    return {**base, "step": "rules", "prompt_no": 0, "prompt_count": len(prompts)}
 
 
 def start_prompt(room: dict, phase: str, base: dict, prompts: list[dict], n: int) -> dict:

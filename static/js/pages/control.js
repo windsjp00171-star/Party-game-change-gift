@@ -49,6 +49,11 @@
     PartyView.renderBasics(state);
     PartyView.renderInstruction(state.instructions.host, state);
     renderHostGame(state);
+    // 規則說明時，主持人手機上有同一份規則可以照著念
+    PartyRules.update(state.rules);
+    const hostRules = document.getElementById("host-rules");
+    hostRules.hidden = state.step !== "rules";
+    if (!hostRules.hidden) PartyRules.render(hostRules, state.rules);
     const hostBattle = document.getElementById("host-battle");
     hostBattle.hidden = !state.battle;
     if (state.battle) {

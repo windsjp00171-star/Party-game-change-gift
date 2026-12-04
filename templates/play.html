@@ -16,6 +16,8 @@
     <p id="phase-progress" class="muted"></p>
   </section>
 
+  <section id="rules-view" hidden></section>
+
   <section id="game-view" class="play-game" hidden>
     <div class="prompt-card small g-prompt">
       <p class="g-context"></p>
@@ -65,6 +67,7 @@
   <p class="muted footer-info">房間裡有 <span id="count">0</span> 人，已入場 <span id="ready-count">0</span> 人</p>
   <p id="msg" class="error" role="alert"></p>
   <p id="sync-status" class="sync-status"></p>
+  {% include "_rules_dialog.html" %}
 </main>
 {% endblock %}
 {% block scripts %}

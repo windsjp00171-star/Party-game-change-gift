@@ -46,7 +46,7 @@ def plan_next(room: dict, players: list[dict], trigger: str = "host") -> Plan | 
             prompt_id = data["prompt_id"]
             new_data = {**data, "step": "revealing", "deadline": None}
             return Plan(phase, new_data, after=lambda r: games.finish_prompt(r, phase, prompt_id))
-        if step == "revealing" and data.get("prompt_no", 0) < data.get("prompt_count", 0):
+        if step in ("rules", "revealing") and data.get("prompt_no", 0) < data.get("prompt_count", 0):
             from engine.games import quiz
 
             prompts = quiz.get_prompts(room, phase)
@@ -93,7 +93,9 @@ def _host_action_label(room, seq, data, idx, phase) -> str | None:
         step = data.get("step")
         if step == "asking":
             return "提前結束，揭曉答案"
-        if step == "revealing" and data.get("prompt_no", 0) < data.get("prompt_count", 0):
+        if step == "rules":
+            return "規則講完了，開始第 1 題"
+        if step in ("rules", "revealing") and data.get("prompt_no", 0) < data.get("prompt_count", 0):
             return "下一題"
     if idx >= len(seq) - 1:
         return None

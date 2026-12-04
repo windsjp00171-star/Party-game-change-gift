@@ -190,10 +190,13 @@ def _after_turn(room: dict, data: dict, players: list[dict]) -> Plan:
         }
         return Plan(MODULE, new)
     r, t = pos
-    after = None
     if r != data["round_no"] and data["rounds"][r]["kind"] == "hell":
-        after = lambda rm: deal_push_cards(rm, players)  # noqa: E731
-    return Plan(MODULE, _turn(data, r, t), after=after)
+        # 進地獄回合前先停下來說明地獄規則，並發塞給你卡
+        rules = {**data, "step": "rules", "rules_key": "gift_battle.hell", "round_no": r, "turn_no": 0,
+                 "actor_player_id": None, "gift_id": None, "gift_number": None, "result": None,
+                 "deadline": None, "seconds": None}
+        return Plan(MODULE, rules, after=lambda rm: deal_push_cards(rm, players))
+    return Plan(MODULE, _turn(data, r, t))
 
 
 def enter(room: dict, base: dict, players: list[dict]) -> Plan:
@@ -202,7 +205,8 @@ def enter(room: dict, base: dict, players: list[dict]) -> Plan:
     data = {**base, "rounds": rounds, "history": []}
     if not rounds:
         return Plan(MODULE, {**data, "step": "empty"})
-    return Plan(MODULE, _turn(data, 0, 0))
+    # 先停在「規則說明」，主持人講完才開始第一位
+    return Plan(MODULE, {**data, "step": "rules", "round_no": 0, "turn_no": 0, "actor_player_id": None})
 
 
 BLOCKED = "blocked"
@@ -215,6 +219,8 @@ def plan_next(room: dict, players: list[dict], trigger: str):
     step = data.get("step")
     if step == "picking":
         return BLOCKED  # 等輪到的人選，或主持人用「代選」
+    if step == "rules":
+        return Plan(MODULE, {**_turn(data, data.get("round_no", 0), 0), "rules_key": None})
     if step == "opening":
         secs = _params(room)["card_window_seconds"]
         gift_id = data["gift_id"]
@@ -241,6 +247,8 @@ def host_action(room: dict, players: list[dict] | None = None) -> tuple[str | No
     data = room.get("phase_data") or {}
     step = data.get("step")
     names = {p["id"]: p["nickname"] for p in (players or [])}
+    if step == "rules":
+        return ("規則講完了，開始地獄回合" if data.get("rules_key") == "gift_battle.hell" else "規則講完了，開始交換"), True
     if step == "picking":
         return f"等 {names.get(data.get('actor_player_id'), '')} 選禮物⋯", False
     if step == "opening":

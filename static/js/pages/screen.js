@@ -65,6 +65,7 @@
   const boardView = document.getElementById("board-view");
   const battleView = document.getElementById("battle-view");
   const awardsView = document.getElementById("awards-view");
+  const rulesView = document.getElementById("rules-view");
   let current = null;
   let progressTimer = null;
   let sync = null;
@@ -126,7 +127,13 @@
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
       battleView.hidden = !inBattle;
-      phaseView.hidden = inLobby || inGame || inBoard || inBattle || inAwards;
+      // 規則說明：遊戲開始前一律先秀規則；發卡時規則和卡片數量一起秀
+      const inRules = state.step === "rules" || state.phase === "deal_cards";
+      rulesView.hidden = !inRules;
+      document.body.classList.toggle("rules-mode", inRules);
+      if (inRules) PartyRules.render(rulesView, state.rules);
+      if (state.step === "rules") { gameView.hidden = true; battleView.hidden = true; }
+      phaseView.hidden = inLobby || inGame || inBoard || inBattle || inAwards || inRules;
       if (inBattle) PartyBattle.renderScreen(state, battleView);
       if (inGame) PartyGame.renderScreen(state, gameView);
       if (inBoard) PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 10);

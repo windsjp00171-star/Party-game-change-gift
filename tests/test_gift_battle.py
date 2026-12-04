@@ -57,8 +57,11 @@ class Party:
         return r.get_json()["state"]
 
     def go_to(self, phase):
+        """一路推進到指定階段；交換禮物會跳過開頭的規則說明。"""
         st = self.state()
         while st["phase"] != phase:
+            st = self.next()
+        if phase == "gift_battle" and st["battle"]["step"] == "rules":
             st = self.next()
         return st
 
@@ -281,6 +284,9 @@ def test_heaven_hell_rounds(client, fake):
         p.take_turn()
         p.expire()
     st = p.state()
+    assert st["battle"]["step"] == "rules" and st["rules"]["key"] == "gift_battle.hell"
+    assert st["host_action"] == "規則講完了，開始地獄回合"
+    st = p.next()
     assert st["battle"]["round_label"] == "地獄回合" and p.actor() == "D"  # 低分先拆
     pushes = [c for c in fake.tables["cards"] if c["kind"] == "push"]
     assert sorted(c["player_id"] for c in pushes) == sorted(p.ids[n] for n in ("B", "C", "D"))
@@ -304,6 +310,7 @@ def test_push_blocked_by_shield_and_only_in_hell(client, fake):
     for _ in range(3):
         p.take_turn()
         p.expire()
+    p.next()  # 地獄回合規則說明
     # 地獄回合：C 先拆並保護，D 想塞給 C
     p.set_cards({"C": ["shield"], "D": ["push"]})
     _, d_hell = p.take_turn()            # D 拆

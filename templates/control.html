@@ -21,6 +21,7 @@
     <p class="label">目前階段</p>
     <p id="phase" class="phase-lg">讀取中⋯</p>
     <p id="phase-progress" class="muted"></p>
+    <section id="host-rules" hidden></section>
     <div id="host-game" class="card" hidden>
       <p id="host-prompt" class="host-prompt"></p>
       <p id="host-progress" class="g-big"></p>
@@ -59,6 +60,7 @@
     </details>
   </div>
   <p id="sync-status" class="sync-status"></p>
+  {% include "_rules_dialog.html" %}
 </main>
 {% endblock %}
 {% block scripts %}

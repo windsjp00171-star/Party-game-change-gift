@@ -26,6 +26,13 @@ def _host_next(client, code, host):
     return r.get_json()
 
 
+def _enter(client, code, host):
+    """進入下一個遊戲，並跳過開頭的「規則說明」，停在第 1 題。"""
+    st = _host_next(client, code, host)["state"]
+    assert st["step"] == "rules" and st["rules"]["steps"], st["step"]
+    return _host_next(client, code, host)
+
+
 def _respond(client, code, token, choice_id):
     return client.post(f"/api/rooms/{code}/respond", json={"choice_player_id": choice_id},
                        headers={"X-Player-Token": token})
@@ -43,7 +50,7 @@ def _expire_deadline(fake):
 def test_guess_who_round_scores_correctly(client, fake):
     code, host, tokens = _setup(client)
     ids = _ids(fake)
-    st = _host_next(client, code, host)["state"]
+    st = _enter(client, code, host)["state"]
     assert st["phase"] == "guess_who" and st["step"] == "asking"
     assert st["game"]["prompt_count"] == 8  # 3 人 × 3 題 = 9 則答案，取 8
     assert st["deadline"] is not None
@@ -83,7 +90,7 @@ def test_guess_who_round_scores_correctly(client, fake):
 
 def test_author_is_never_leaked_while_asking(client, fake):
     code, host, tokens = _setup(client)
-    _host_next(client, code, host)
+    _enter(client, code, host)
     room = fake.tables["rooms"][0]
     author_id = room["phase_data"]["author_player_id"]
     author_name = next(p["nickname"] for p in fake.tables["players"] if p["id"] == author_id)
@@ -97,7 +104,7 @@ def test_author_is_never_leaked_while_asking(client, fake):
 
 def test_author_lights_up_after_random_delay(client, fake):
     code, host, tokens = _setup(client)
-    _host_next(client, code, host)
+    _enter(client, code, host)
     room = fake.tables["rooms"][0]
     author_id = room["phase_data"]["author_player_id"]
     assert author_id not in client.get(f"/api/rooms/{code}/progress").get_json()["answered_ids"]
@@ -108,7 +115,7 @@ def test_author_lights_up_after_random_delay(client, fake):
 
 def test_timer_reveals_once_and_never_double_scores(client, fake):
     code, host, tokens = _setup(client)
-    _host_next(client, code, host)
+    _enter(client, code, host)
     room = fake.tables["rooms"][0]
     author_id = room["phase_data"]["author_player_id"]
     voter = next(n for n, i in _ids(fake).items() if i != author_id)
@@ -130,7 +137,7 @@ def test_timer_reveals_once_and_never_double_scores(client, fake):
 
 def test_late_answer_rejected(client, fake):
     code, host, tokens = _setup(client)
-    _host_next(client, code, host)
+    _enter(client, code, host)
     room = fake.tables["rooms"][0]
     author_id = room["phase_data"]["author_player_id"]
     voter = next(n for n, i in _ids(fake).items() if i != author_id)
@@ -140,7 +147,7 @@ def test_late_answer_rejected(client, fake):
 
 def test_full_game_walks_to_leaderboard(client, fake):
     code, host, tokens = _setup(client)
-    st = _host_next(client, code, host)["state"]
+    st = _enter(client, code, host)["state"]
     for n in range(1, 9):
         assert st["game"]["prompt_no"] == n and st["step"] == "asking"
         assert st["host_action"] == "提前結束，揭曉答案"
@@ -165,7 +172,8 @@ def _go_to_most_likely(client, code, host):
     st = _state(client, code)
     while st["phase"] != "most_likely":
         st = _host_next(client, code, host)["state"]
-    return st
+    assert st["step"] == "rules"
+    return _host_next(client, code, host)["state"]
 
 
 def test_most_likely_scores_voters_of_winner_with_ties(client, fake):
@@ -201,7 +209,7 @@ def test_leaderboard_ranks_with_ties(client, fake):
 
 def test_host_can_extend_deadline(client, fake):
     code, host, tokens = _setup(client)
-    st = _host_next(client, code, host)["state"]
+    st = _enter(client, code, host)["state"]
     before = datetime.fromisoformat(st["deadline"])
     r = client.post(f"/api/rooms/{code}/extend", json={"expected_step": st["step_no"]},
                     headers={"X-Host-Token": host}).get_json()
@@ -218,7 +226,7 @@ def test_cannot_respond_outside_asking(client, fake):
     code, host, tokens = _setup(client)
     ids = _ids(fake)
     assert _respond(client, code, tokens["小明"], ids["阿凱"]).status_code == 409  # 還在入場
-    _host_next(client, code, host)
+    _enter(client, code, host)
     _host_next(client, code, host)  # 揭曉
     assert _respond(client, code, tokens["小明"], ids["阿凱"]).status_code == 409
 

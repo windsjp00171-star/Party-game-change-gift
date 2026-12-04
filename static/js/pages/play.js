@@ -140,6 +140,11 @@
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
       phoneMoments(lastState, state);
       lastState = state;
+      PartyRules.update(state.rules);
+      const inRules = state.step === "rules" || state.phase === "deal_cards";
+      const rulesView = document.getElementById("rules-view");
+      rulesView.hidden = !inRules;
+      if (inRules) PartyRules.render(rulesView, state.rules);
       const inAwards = (!!state.awards || state.phase === "ended") && !!me;
       awardsView.hidden = !inAwards;
       if (inAwards) renderAwards(state);
@@ -150,7 +155,8 @@
       const inBoard = state.phase === "leaderboard";
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
-      document.getElementById("phase-block").hidden = inGame || inBattle || inAwards;
+      if (state.step === "rules") { gameView.hidden = true; battleView.hidden = true; }
+      document.getElementById("phase-block").hidden = inGame || inBattle || inAwards || inRules;
       if (inGame && me) PartyGame.renderPlayer(state, gameView, submitChoice);
       if (inBoard) {
         PartyView.setText("my-rank", me && me.rank ? String(me.rank) : "-");

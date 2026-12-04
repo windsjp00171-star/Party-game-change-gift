@@ -1,5 +1,5 @@
 """主持人自訂題目、題數、秒數、交換玩法。"""
-from tests.test_games import _host_next, _setup, _state
+from tests.test_games import _enter, _host_next, _setup, _state
 from tests.test_lobby import SIG, _join, _onboard, _post, _room
 
 
@@ -71,11 +71,11 @@ def test_custom_most_likely_and_params_drive_the_game(client, fake):
                                    "params": {"most_likely": {"rounds": 5, "seconds": 30},
                                               "guess_who": {"rounds": 2, "seconds": 10}}})
     assert r.status_code == 200
-    st = _host_next(client, code, host)["state"]  # 猜猜這是誰
+    st = _enter(client, code, host)["state"]  # 猜猜這是誰（跳過規則說明）
     assert st["game"]["prompt_count"] == 2 and st["deadline"]
     room = fake.tables["rooms"][0]
     assert room["phase_data"]["seconds"] == 10
-    while st["phase"] != "most_likely":
+    while st["phase"] != "most_likely" or st["step"] == "rules":
         st = _host_next(client, code, host)["state"]
     assert st["game"]["prompt_count"] == 2  # 只有 2 題，題數 5 也只會出 2 題
     assert st["game"]["prompt"]["text"] in mine
@@ -102,7 +102,7 @@ def test_guess_who_context_uses_custom_question_text(client, fake):
     _save(client, code, host, {"intro_questions": ["我的隱藏才藝", "我的怪癖", "我的夢想"]})
     for n in ("A", "B"):
         _onboard(client, code, _join(client, code, n))
-    st = _host_next(client, code, host)["state"]
+    st = _enter(client, code, host)["state"]
     assert st["game"]["prompt"]["context"] in ("我的隱藏才藝", "我的怪癖", "我的夢想")
 
 

@@ -5,7 +5,7 @@
 """
 from datetime import datetime, timezone
 
-from engine import flow, games, instructions, lobby, playbook, rooms, settings
+from engine import flow, games, instructions, lobby, playbook, rooms, rules, settings
 from engine.games import awards, gift_battle
 
 
@@ -35,8 +35,11 @@ def build_state(room: dict, player: dict | None = None) -> dict:
     game, me_game, game_ctx = games.view(room, players, player)
     battle, me_battle, battle_ctx = gift_battle.view(room, players, player)
     award_view, me_awards, awards_ctx = awards.view(room, players, player)
+    rule = rules.build(room)
     instr = instructions.build(
-        room, players, player, {**game_ctx, **battle_ctx, **awards_ctx, "next_action": host_action or ""}
+        room, players, player,
+        {**game_ctx, **battle_ctx, **awards_ctx, "next_action": host_action or "",
+         "rules_title": rule["title"] if rule else ""},
     )
     board = leaderboard(players)
     return {
@@ -63,6 +66,7 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "player_count": len(players),
         "ready_count": sum(1 for p in players if p.get("onboarded_at")),
         "leaderboard": board,
+        "rules": rule,
         "game": game,
         "battle": battle,
         "awards": award_view,
