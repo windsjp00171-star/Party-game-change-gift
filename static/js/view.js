@@ -2,11 +2,8 @@
 (function () {
   "use strict";
 
-  // 頭像 key → 暫時用的圖示（里程碑 6 視覺打磨時整組換成插畫）
-  const AVATARS = {
-    tree: "🎄", star: "⭐", bell: "🔔", gift: "🎁", snowman: "⛄", reindeer: "🦌",
-    stocking: "🧦", candy: "🍬", snowflake: "❄️", mitten: "🧤", cocoa: "☕", cookie: "🍪",
-  };
+  // 頭像：向量插畫（static/img/avatars/*.svg，由 tools/draw_art.py 產生）。key 與 engine/avatars.py 一致。
+  const AVATARS = ["tree", "star", "bell", "gift", "snowman", "reindeer", "stocking", "candy", "snowflake", "mitten", "cocoa", "cookie"];
   const AVATAR_LABELS = {
     tree: "聖誕樹", star: "星星", bell: "鈴鐺", gift: "禮物", snowman: "雪人", reindeer: "麋鹿",
     stocking: "聖誕襪", candy: "糖果", snowflake: "雪花", mitten: "手套", cocoa: "熱可可", cookie: "薑餅",
@@ -19,7 +16,21 @@
     if (el) el.textContent = text;
   }
 
-  function avatarIcon(key) { return AVATARS[key] || "🙂"; }
+  // 頭像圖片元素；cls 決定大小（見 theme.css 的 .avatar-img）
+  function avatarImg(key, cls) {
+    const img = document.createElement("img");
+    img.className = "avatar-img" + (cls ? " " + cls : "");
+    img.src = "/static/img/avatars/" + (AVATARS.indexOf(key) >= 0 ? key : "star") + ".svg";
+    img.alt = AVATAR_LABELS[key] || "";
+    img.decoding = "async";
+    return img;
+  }
+
+  // 頭像＋文字（名單、得票、排行榜⋯⋯）
+  function withAvatar(el, key, text) {
+    el.replaceChildren(avatarImg(key), document.createTextNode(" " + text));
+    return el;
+  }
 
   function renderBasics(state) {
     setText("phase", state.phase_label);
@@ -36,7 +47,7 @@
       list.replaceChildren();
       state.players.forEach(function (p) {
         const li = document.createElement("li");
-        li.textContent = avatarIcon(p.avatar) + " " + p.nickname + (p.ready ? " ✓" : "（入場中）");
+        withAvatar(li, p.avatar, p.nickname + (p.ready ? " ✓" : "（入場中）"));
         if (!p.ready) li.classList.add("pending");
         list.appendChild(li);
       });
@@ -93,6 +104,6 @@
   window.PartyView = {
     renderInstruction: renderInstruction,
     AVATARS: AVATARS, AVATAR_LABELS: AVATAR_LABELS, PEN_COLORS: PEN_COLORS,
-    setText: setText, avatarIcon: avatarIcon, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
+    setText: setText, avatarImg: avatarImg, withAvatar: withAvatar, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
   };
 })();

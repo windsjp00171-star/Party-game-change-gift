@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="聖誕樹">
+<title>聖誕樹</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M100 20 L152 88 L134 88 L170 142 L30 142 L66 88 L48 88 Z M86 142 h28 v24 h-28 Z"/></g>
+<rect x="86" y="138" width="28" height="26" rx="4" fill="#8A5A2B" stroke="#3A2A1A" stroke-width="5"/>
+<path d="M100 20 L152 88 L134 88 L170 142 L30 142 L66 88 L48 88 Z" fill="#2E9E5B" stroke="#3A2A1A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M62 112 Q100 128 140 108" fill="none" stroke="#F2C14E" stroke-width="5" stroke-linecap="round"/>
+<polygon points="100,4 106,18 121,18 109,27 113,41 100,33 87,41 91,27 79,18 94,18" fill="#F2C14E" stroke="#3A2A1A" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="87" cy="84" rx="6" ry="8" fill="#3A2A1A"/><circle cx="89" cy="81" r="2.2" fill="#fff"/><ellipse cx="113" cy="84" rx="6" ry="8" fill="#3A2A1A"/><circle cx="115" cy="81" r="2.2" fill="#fff"/><ellipse cx="76" cy="96" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="124" cy="96" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><path d="M92 96 Q100 104 108 96" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+<circle cx="60" cy="128" r="7" fill="#D7263D" stroke="#3A2A1A" stroke-width="3"/><circle cx="118" cy="128" r="7" fill="#F2C14E" stroke="#3A2A1A" stroke-width="3"/>
+<circle cx="146" cy="132" r="6" fill="#FF8FAB" stroke="#3A2A1A" stroke-width="3"/><circle cx="80" cy="64" r="5" fill="#D7263D" stroke="#3A2A1A" stroke-width="3"/>
+</svg>

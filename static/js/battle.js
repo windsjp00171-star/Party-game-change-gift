@@ -3,7 +3,15 @@
 (function () {
   "use strict";
 
-  const CARD_ICON = { steal: "🫳", shield: "🛡️", swap: "🔀", push: "👉" };
+  const CARD_NAME = { steal: "搶奪卡", shield: "保護卡", swap: "交換卡", push: "塞給你卡" };
+  // 道具卡面：向量插畫（static/img/cards/*.svg，由 tools/draw_art.py 產生）
+  function cardImg(kind, cls) {
+    const img = document.createElement("img");
+    img.className = "card-img" + (cls ? " " + cls : "");
+    img.src = "/static/img/cards/" + kind + ".svg";
+    img.alt = CARD_NAME[kind] || "";
+    return img;
+  }
   const CARD_HELP = {
     steal: "用你手上的禮物換走它",
     shield: "鎖住你手上的禮物",
@@ -51,7 +59,9 @@
     container.replaceChildren();
     Object.keys(battle.card_counts).forEach(function (k) {
       if (!battle.card_counts[k]) return;
-      container.appendChild(el("span", "count-chip card-" + k, CARD_ICON[k] + " " + battle.card_labels[k] + " ×" + battle.card_counts[k]));
+      const chip = el("span", "count-chip card-" + k);
+      chip.append(cardImg(k, "mini"), document.createTextNode(" " + battle.card_labels[k] + " ×" + battle.card_counts[k]));
+      container.appendChild(chip);
     });
   }
 
@@ -105,7 +115,7 @@
     if (!me.cards.length) cards.append(el("p", "muted", "沒有道具卡了"));
     me.cards.forEach(function (c) {
       const card = el("div", "item-card card-" + c.kind);
-      card.append(el("span", "item-icon", CARD_ICON[c.kind]), el("span", "item-name", c.label), el("span", "item-help", CARD_HELP[c.kind]));
+      card.append(cardImg(c.kind, "item-icon"), el("span", "item-name", c.label), el("span", "item-help", CARD_HELP[c.kind]));
       cards.appendChild(card);
     });
   }
@@ -171,7 +181,9 @@
   function cardBlock(kind, opt, play) {
     const box = el("div", "play-card card-" + kind);
     function redraw() { box.replaceWith(cardBlock(kind, opt, play)); }
-    box.append(el("p", "play-title", CARD_ICON[kind] + " " + { steal: "搶奪卡", shield: "保護卡", swap: "交換卡", push: "塞給你卡" }[kind]));
+    const title = el("p", "play-title");
+    title.append(cardImg(kind, "mini"), document.createTextNode(" " + CARD_NAME[kind]));
+    box.append(title);
     const body = { card: kind };
     let ready = true;
     let summary = "";
@@ -213,7 +225,7 @@
       }
     }
     if (summary) box.append(el("p", "play-summary", summary));
-    const go = button("btn big", "出" + { steal: "搶奪卡", shield: "保護卡", swap: "交換卡", push: "塞給你卡" }[kind] + "！", function () {
+    const go = button("btn big", "出" + CARD_NAME[kind] + "！", function () {
       go.disabled = true;
       play(body).catch(function () { go.disabled = false; });
     });

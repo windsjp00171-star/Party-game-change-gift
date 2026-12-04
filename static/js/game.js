@@ -15,11 +15,6 @@
     return p ? p.nickname : "";
   }
 
-  function avatarOf(state, id) {
-    const p = state.players.find(function (x) { return x.id === id; });
-    return PartyView.avatarIcon(p ? p.avatar : null);
-  }
-
   function renderPrompt(game, contextEl, textEl) {
     const prompt = game.prompt || {};
     contextEl.textContent = game.module === "guess_who" && prompt.context ? "原題：" + prompt.context : "";
@@ -46,7 +41,7 @@
       game.options.forEach(function (o) {
         const chip = el("div", "g-avatar" + (lit.has(o.id) ? " lit" : ""));
         chip.dataset.id = o.id;
-        chip.append(el("span", "g-icon", PartyView.avatarIcon(o.avatar)), el("span", "g-name", o.nickname));
+        chip.append(PartyView.avatarImg(o.avatar, "g-icon"), el("span", "g-name", o.nickname));
         avatars.appendChild(chip);
       });
     }
@@ -61,7 +56,7 @@
         if (row.n === 0 && !highlight.has(row.o.id)) return;
         const line = el("div", "g-bar-row" + (highlight.has(row.o.id) ? " win" : ""));
         line.style.setProperty("--delay", i * 0.12 + "s");
-        const label = el("span", "g-bar-label", PartyView.avatarIcon(row.o.avatar) + " " + row.o.nickname);
+        const label = PartyView.withAvatar(el("span", "g-bar-label"), row.o.avatar, row.o.nickname);
         const track = el("span", "g-bar-track");
         const fill = el("span", "g-bar-fill");
         fill.style.setProperty("--w", (row.n / max) * 100 + "%");
@@ -108,7 +103,7 @@
       (me.choices || []).forEach(function (o) {
         const b = el("button", "g-choice" + (root.dataset.picked === o.id ? " picked" : ""));
         b.type = "button";
-        b.append(el("span", "g-icon", PartyView.avatarIcon(o.avatar)), el("span", "g-name", o.nickname));
+        b.append(PartyView.avatarImg(o.avatar, "g-icon"), el("span", "g-name", o.nickname));
         b.addEventListener("click", function () {
           root.dataset.picked = o.id;
           grid.querySelectorAll(".g-choice").forEach(function (x) { x.classList.remove("picked"); });
@@ -158,7 +153,7 @@
       li.style.setProperty("--delay", (limit - i) * 0.1 + "s");
       li.append(
         el("span", "board-rank", String(row.rank)),
-        el("span", "board-name", PartyView.avatarIcon(row.avatar) + " " + row.nickname),
+        PartyView.withAvatar(el("span", "board-name"), row.avatar, row.nickname),
         el("span", "board-score", String(row.score))
       );
       list.appendChild(li);
@@ -167,6 +162,6 @@
 
   window.PartyGame = {
     renderScreen: renderScreen, applyProgress: applyProgress, renderPlayer: renderPlayer, renderBoard: renderBoard,
-    nameOf: nameOf, avatarOf: avatarOf,
+    nameOf: nameOf,
   };
 })();

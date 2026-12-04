@@ -18,7 +18,7 @@
     const winners = el("div", "award-winners");
     if (!award.winners.length) winners.append(el("span", "award-winner", "從缺"));
     award.winners.forEach(function (w) {
-      winners.append(el("span", "award-winner", PartyView.avatarIcon(w.avatar) + " " + w.nickname));
+      winners.append(PartyView.withAvatar(el("span", "award-winner"), w.avatar, w.nickname));
     });
     card.append(winners, el("p", "award-detail", award.detail));
     container.appendChild(card);

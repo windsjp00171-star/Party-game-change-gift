@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="雪人">
+<title>雪人</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><circle cx="100" cy="138" r="46"/><circle cx="100" cy="78" r="34"/><rect x="72" y="18" width="56" height="34"/></g>
+<circle cx="100" cy="138" r="46" fill="#FFF8E7" stroke="#3A2A1A" stroke-width="5"/>
+<circle cx="100" cy="78" r="34" fill="#FFF8E7" stroke="#3A2A1A" stroke-width="5"/>
+<path d="M70 100 Q100 116 130 100 L132 112 Q100 128 68 112 Z" fill="#D7263D" stroke="#3A2A1A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M116 110 L128 142 L114 144 L108 114 Z" fill="#D7263D" stroke="#3A2A1A" stroke-width="4" stroke-linejoin="round"/>
+<rect x="64" y="46" width="72" height="10" rx="4" fill="#2B2B2B" stroke="#3A2A1A" stroke-width="4"/>
+<rect x="76" y="18" width="48" height="32" rx="4" fill="#2B2B2B" stroke="#3A2A1A" stroke-width="4"/>
+<rect x="76" y="38" width="48" height="7" fill="#D7263D"/>
+<ellipse cx="88" cy="74" rx="6" ry="8" fill="#3A2A1A"/><circle cx="90" cy="71" r="2.2" fill="#fff"/><ellipse cx="112" cy="74" rx="6" ry="8" fill="#3A2A1A"/><circle cx="114" cy="71" r="2.2" fill="#fff"/><ellipse cx="78" cy="88" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="122" cy="88" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/>
+<path d="M100 82 L124 88 L100 92 Z" fill="#F08A24" stroke="#3A2A1A" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="100" cy="132" r="5" fill="#3A2A1A"/><circle cx="100" cy="152" r="5" fill="#3A2A1A"/>
+</svg>

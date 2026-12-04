@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="薑餅人">
+<title>薑餅人</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M100 22 C122 22 134 38 132 56 C130 64 126 70 120 74 L152 82 C166 86 166 106 150 108 L124 104 L130 150 L146 168 C154 180 138 190 128 180 L100 152 L72 180 C62 190 46 180 54 168 L70 150 L76 104 L50 108 C34 106 34 86 48 82 L80 74 C74 70 70 64 68 56 C66 38 78 22 100 22 Z"/></g>
+<path d="M100 22 C122 22 134 38 132 56 C130 64 126 70 120 74 L152 82 C166 86 166 106 150 108 L124 104 L130 150 L146 168 C154 180 138 190 128 180 L100 152 L72 180 C62 190 46 180 54 168 L70 150 L76 104 L50 108 C34 106 34 86 48 82 L80 74 C74 70 70 64 68 56 C66 38 78 22 100 22 Z" fill="#C98A4B" stroke="#3A2A1A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M44 92 l6 -6 l6 6 l6 -6 l6 6 M132 92 l6 -6 l6 6 l6 -6 l6 6 M60 170 l6 -6 l6 6 M128 170 l6 -6 l6 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100" cy="100" r="6" fill="#D7263D" stroke="#3A2A1A" stroke-width="3"/><circle cx="100" cy="122" r="6" fill="#2E9E5B" stroke="#3A2A1A" stroke-width="3"/>
+<ellipse cx="89" cy="48" rx="6" ry="8" fill="#3A2A1A"/><circle cx="91" cy="45" r="2.2" fill="#fff"/><ellipse cx="111" cy="48" rx="6" ry="8" fill="#3A2A1A"/><circle cx="113" cy="45" r="2.2" fill="#fff"/><ellipse cx="80" cy="60" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="120" cy="60" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><path d="M92 60 Q100 68 108 60" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+</svg>

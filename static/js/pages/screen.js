@@ -25,7 +25,7 @@
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", sig.nickname + " 的簽名");
     const cap = document.createElement("figcaption");
-    cap.textContent = PartyView.avatarIcon(sig.avatar) + " " + sig.nickname;
+    PartyView.withAvatar(cap, sig.avatar, sig.nickname);
     cell.append(canvas, cap);
     grid.appendChild(cell);
     if (animate) {

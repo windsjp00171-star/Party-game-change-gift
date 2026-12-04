@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="聖誕襪">
+<title>聖誕襪</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><path d="M72 48 L134 48 L134 112 C134 150 108 172 76 172 C48 172 32 152 40 134 C46 120 62 116 72 112 Z"/><rect x="62" y="22" width="82" height="34" rx="12"/></g>
+<path d="M72 48 L134 48 L134 112 C134 150 108 172 76 172 C48 172 32 152 40 134 C46 120 62 116 72 112 Z" fill="#D7263D" stroke="#3A2A1A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M40 134 C46 120 62 116 72 112 L80 150 C70 160 52 160 40 134 Z" fill="#2E9E5B" stroke="#3A2A1A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M134 112 C134 132 126 146 116 156 L104 130 Z" fill="#2E9E5B" stroke="#3A2A1A" stroke-width="4" stroke-linejoin="round"/>
+<rect x="62" y="24" width="82" height="32" rx="12" fill="#fff" stroke="#3A2A1A" stroke-width="5"/>
+<circle cx="80" cy="36" r="3" fill="#E6DCC8"/><circle cx="104" cy="44" r="3" fill="#E6DCC8"/><circle cx="126" cy="34" r="3" fill="#E6DCC8"/>
+<ellipse cx="90" cy="82" rx="6" ry="8" fill="#3A2A1A"/><circle cx="92" cy="79" r="2.2" fill="#fff"/><ellipse cx="116" cy="82" rx="6" ry="8" fill="#3A2A1A"/><circle cx="118" cy="79" r="2.2" fill="#fff"/><ellipse cx="81" cy="94" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="125" cy="94" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><path d="M95 94 Q103 102 111 94" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+</svg>

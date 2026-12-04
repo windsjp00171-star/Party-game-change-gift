@@ -79,12 +79,12 @@
   function renderAvatars(selected) {
     const grid = document.getElementById("avatar-grid");
     if (grid.childElementCount) return;
-    Object.keys(PartyView.AVATARS).forEach(function (key) {
+    PartyView.AVATARS.forEach(function (key) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "avatar-btn" + (key === selected ? " selected" : "");
       b.setAttribute("aria-label", PartyView.AVATAR_LABELS[key]);
-      b.textContent = PartyView.AVATARS[key];
+      b.appendChild(PartyView.avatarImg(key, "pick"));
       b.addEventListener("click", function () { send("avatar", { avatar: key }, b); });
       grid.appendChild(b);
     });

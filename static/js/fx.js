@@ -108,7 +108,15 @@
     if (reduced || !window.gsap) return Promise.resolve();
     const f = document.createElement("div");
     f.className = "fx-flyer";
-    f.textContent = icon;
+    if (icon.charAt(0) === "/") {  // 圖片路徑（例如搶奪卡卡面）
+      const img = document.createElement("img");
+      img.src = icon;
+      img.alt = "";
+      img.className = "fx-flyer-img";
+      f.appendChild(img);
+    } else {
+      f.textContent = icon;
+    }
     document.body.appendChild(f);
     const peak = Math.min(fromPt.y, toPt.y) - (arc || 160);
     return new Promise(function (resolve) {
@@ -126,7 +134,7 @@
   function strike(el) {
     if (!el) return Promise.resolve();
     const c = centerOf(el);
-    return fly("🫳", { x: -40, y: window.innerHeight * 0.85 }, c, 220);
+    return fly("/static/img/cards/steal.svg", { x: -40, y: window.innerHeight * 0.85 }, c, 220);
   }
 
   // 交換卡：兩個禮物盒在空中交叉飛過

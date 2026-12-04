@@ -134,7 +134,7 @@
       PartyView.renderInstruction(me ? me.instruction : null, state);
       if (me) {
         PartyView.setText("me", me.nickname);
-        PartyView.setText("me-avatar", PartyView.avatarIcon(me.avatar));
+        document.getElementById("me-avatar").replaceChildren(PartyView.avatarImg(me.avatar, "me"));
         PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
       }
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
