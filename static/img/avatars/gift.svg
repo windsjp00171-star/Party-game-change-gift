@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="禮物">
+<title>禮物</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><rect x="38" y="78" width="124" height="98" rx="8"/><rect x="30" y="58" width="140" height="32" rx="8"/><path d="M100 60 C72 18 46 40 74 58 Z M100 60 C128 18 154 40 126 58 Z"/></g>
+<rect x="38" y="80" width="124" height="96" rx="8" fill="#D7263D" stroke="#3A2A1A" stroke-width="5"/>
+<rect x="30" y="60" width="140" height="30" rx="8" fill="#FF5C6E" stroke="#3A2A1A" stroke-width="5"/>
+<rect x="89" y="60" width="22" height="116" fill="#F2C14E" stroke="#3A2A1A" stroke-width="4"/>
+<path d="M100 60 C72 18 46 40 74 58 Z M100 60 C128 18 154 40 126 58 Z" fill="#F2C14E" stroke="#3A2A1A" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="70" cy="122" rx="6" ry="8" fill="#3A2A1A"/><circle cx="72" cy="119" r="2.2" fill="#fff"/><ellipse cx="130" cy="122" rx="6" ry="8" fill="#3A2A1A"/><circle cx="132" cy="119" r="2.2" fill="#fff"/><ellipse cx="56" cy="134" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="144" cy="134" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/>
+<path d="M91 140 Q100 147 109 140" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+</svg>

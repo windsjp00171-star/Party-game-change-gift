@@ -1,0 +1,9 @@
+{# 需要即時同步的頁面才載入。supabase-js 版本固定，只用來訂閱廣播。 #}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sync.js') }}"></script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+<script src="{{ url_for('static', filename='js/battle.js') }}"></script>
+<script src="{{ url_for('static', filename='js/signature.js') }}"></script>
+<script src="{{ url_for('static', filename='js/awards.js') }}"></script>
+<script src="{{ url_for('static', filename='js/rules.js') }}"></script>

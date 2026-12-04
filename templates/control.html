@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}主持控制台 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開控制台。</p>
+  <div id="host-ui" hidden>
+  <section id="instruction" class="instruction" aria-live="polite" hidden>
+    <div class="instr-text">
+      <p id="instr-title" class="instr-title"></p>
+      <p id="instr-detail" class="instr-detail"></p>
+    </div>
+    <p id="countdown" class="countdown" hidden></p>
+  </section>
+    <a class="btn ghost" href="/join/{{ code }}">我也要玩</a>
+    <a class="btn ghost" href="/host/{{ code }}/setup">✏️ 自訂題目</a>
+    <div class="host-toggles">
+      <button id="mute" class="btn ghost-inline small-btn" type="button">🔊 大螢幕音效：開</button>
+      <button id="theme" class="btn ghost-inline small-btn" type="button">☀️ 亮色模式</button>
+    </div>
+    <p class="label">房號 <strong>{{ code }}</strong> · <span id="gift-mode"></span></p>
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-lg">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+    <section id="host-rules" hidden></section>
+    <div id="host-game" class="card" hidden>
+      <p id="host-prompt" class="host-prompt"></p>
+      <p id="host-progress" class="g-big"></p>
+    </div>
+    <button id="advance" class="btn big" type="button" disabled>下一步</button>
+    <button id="extend" class="btn ghost-inline wide" type="button" hidden>加 10 秒</button>
+    <section id="host-awards" class="card" hidden>
+      <p id="host-award-text" class="g-big"></p>
+      <p id="host-vote-progress" class="muted"></p>
+      <a id="host-card-link" class="btn wide" hidden>下載全體簽名卡</a>
+    </section>
+    <section id="host-battle" class="card" hidden>
+      <div class="host-pick"></div>
+      <button class="host-undo btn ghost-inline wide" type="button">↩︎ 撤回上一步</button>
+      <p class="muted small">現場拿錯禮物時用；可以連續撤回。</p>
+      <div class="wall"></div>
+    </section>
+    <p id="msg" class="error" role="alert"></p>
+
+    <section class="card">
+      <h2>已入場 <span id="ready-count">0</span> / <span id="count">0</span> 人</h2>
+      <p class="muted small">✓ = 已簽名、答完三題、拿到禮物號碼</p>
+      <ul id="players" class="chips"></ul>
+    </section>
+
+    <details class="card">
+      <summary>開大螢幕（電腦、電視、平板）</summary>
+      <p class="muted">用要當大螢幕的裝置掃這個，或打開下面的網址。</p>
+      <img class="qr small-qr" src="{{ url_for('pages.qr', code=code, kind='screen') }}" alt="大螢幕網址 QR code" width="200" height="200">
+      <p class="small"><a href="{{ screen_url }}" target="_blank" rel="noopener">{{ screen_url }}</a></p>
+    </details>
+    <details class="card">
+      <summary>玩家加入方式</summary>
+      <img class="qr small-qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="玩家加入 QR code" width="200" height="200">
+      <p class="small">{{ join_url }}</p>
+    </details>
+  </div>
+  <p id="sync-status" class="sync-status"></p>
+  {% include "_rules_dialog.html" %}
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/pages/control.js') }}"></script>
+{% endblock %}

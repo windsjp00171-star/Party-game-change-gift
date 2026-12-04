@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="麋鹿">
+<title>麋鹿</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="100" cy="118" rx="52" ry="50"/><path d="M66 80 Q54 50 44 28 M52 54 Q38 50 26 42 M134 80 Q146 50 156 28 M148 54 Q162 50 174 42" fill="none"/></g>
+<path d="M66 80 Q54 50 44 28 M52 54 Q38 50 26 42 M134 80 Q146 50 156 28 M148 54 Q162 50 174 42" fill="none" stroke="#3A2A1A" stroke-width="12" stroke-linecap="round"/>
+<path d="M66 80 Q54 50 44 28 M52 54 Q38 50 26 42 M134 80 Q146 50 156 28 M148 54 Q162 50 174 42" fill="none" stroke="#C98A4B" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="52" cy="98" rx="16" ry="9" transform="rotate(-25 52 98)" fill="#A0673A" stroke="#3A2A1A" stroke-width="4"/>
+<ellipse cx="148" cy="98" rx="16" ry="9" transform="rotate(25 148 98)" fill="#A0673A" stroke="#3A2A1A" stroke-width="4"/>
+<ellipse cx="100" cy="118" rx="50" ry="48" fill="#A0673A" stroke="#3A2A1A" stroke-width="5"/>
+<ellipse cx="100" cy="140" rx="30" ry="22" fill="#E8C49A" stroke="#3A2A1A" stroke-width="4"/>
+<ellipse cx="82" cy="104" rx="6" ry="8" fill="#3A2A1A"/><circle cx="84" cy="101" r="2.2" fill="#fff"/><ellipse cx="118" cy="104" rx="6" ry="8" fill="#3A2A1A"/><circle cx="120" cy="101" r="2.2" fill="#fff"/><ellipse cx="70" cy="122" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="130" cy="122" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/>
+<circle cx="100" cy="128" r="11" fill="#D7263D" stroke="#3A2A1A" stroke-width="4"/><circle cx="96" cy="124" r="3" fill="#fff" opacity="0.8"/>
+<path d="M92 148 Q100 155 108 148" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="wrap">
+  <h1>派對房</h1>
+  <section class="card">
+    <h2>我是主持人</h2>
+    <p class="muted">用你的手機開房，這支手機就是主持控制台。</p>
+    <fieldset class="choices">
+      <legend>交換禮物玩法</legend>
+      <label class="choice"><input type="radio" name="gift_mode" value="classic" checked>
+        <span><strong>一般版</strong><br><small>每人帶 1 份禮物</small></span></label>
+      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_rounds">
+        <span><strong>天堂地獄（分輪）</strong><br><small>每人帶 1 好 1 爛，先搶天堂、再推地獄</small></span></label>
+      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_mixed">
+        <span><strong>天堂地獄（混池）</strong><br><small>每人帶 1 好 1 爛，混在一起，拆開才知道</small></span></label>
+    </fieldset>
+    <button id="create-room" class="btn big" type="button">開新派對</button>
+  </section>
+  <section class="card">
+    <h2>我要加入</h2>
+    <form id="join-form" class="row">
+      <label for="room-code" class="sr-only">房號</label>
+      <input id="room-code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters"
+             maxlength="6" placeholder="輸入 6 碼房號" required>
+      <button class="btn" type="submit">加入</button>
+    </form>
+  </section>
+  <p id="msg" class="error" role="alert"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/index.js') }}"></script>
+{% endblock %}

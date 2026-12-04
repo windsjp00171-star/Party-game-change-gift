@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}大螢幕 · {{ code }}{% endblock %}
+{% block body_class %}screen{% endblock %}
+{% block decor %}
+<div class="garland" aria-hidden="true">
+  <svg class="garland-wire" viewBox="0 0 1600 120" preserveAspectRatio="none"><path d="M-20 24 Q 200 100 400 36 T 800 36 T 1200 36 T 1620 36" fill="none" stroke="#0E2A1F" stroke-width="4"/></svg>
+  {% for i in range(14) %}<span class="bulb b{{ i % 4 }}" style="--x: {{ 3 + i * 7 }}%; --d: {{ (i * 0.37) % 2 }}s"></span>{% endfor %}
+</div>
+<canvas id="snow" class="snow" aria-hidden="true"></canvas>
+<button id="sound-unlock" class="sound-unlock" type="button" hidden>🔔 點一下開啟音效</button>
+{% endblock %}
+{% block content %}
+<main class="screen-layout" data-code="{{ code }}">
+  <section id="instruction" class="instruction" aria-live="polite" hidden>
+    <div class="instr-text">
+      <p id="instr-title" class="instr-title"></p>
+      <p id="instr-detail" class="instr-detail"></p>
+    </div>
+    <p id="countdown" class="countdown" hidden></p>
+  </section>
+  <section id="lobby-view" class="screen-lobby" hidden>
+    <div class="xmas-card">
+      <p class="xmas-title">Merry Christmas</p>
+      <p class="xmas-sub"><span id="card-date"></span> · 房號 {{ code }}</p>
+      <div id="sig-grid" class="sig-grid"></div>
+      <p id="sig-empty" class="xmas-empty">掃右邊的 QR 加入，你的簽名會寫在這裡</p>
+      <a id="card-download" class="card-download" hidden>下載這張卡</a>
+    </div>
+    <aside class="screen-side" id="lobby-side">
+      <img class="qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="掃描加入房間 {{ code }}" width="320" height="320">
+      <p class="code">{{ code }}</p>
+      <p class="screen-count">已入場 <span id="ready-count">0</span> 人</p>
+      <p id="gift-reminder" class="screen-reminder">手機上會出現你的禮物號碼<br>請寫在禮物吊牌上</p>
+    </aside>
+  </section>
+
+  <section id="rules-view" class="screen-rules" hidden></section>
+
+  <section id="game-view" class="screen-game" hidden>
+    <div class="prompt-card">
+      <p class="g-context"></p>
+      <p class="g-text"></p>
+    </div>
+    <div class="g-avatars"></div>
+    <div class="g-bars"></div>
+    <p class="g-empty muted" hidden>這個遊戲人數不夠，先跳過</p>
+  </section>
+
+  <section id="battle-view" class="screen-battle" hidden>
+    <div class="battle-head">
+      <p class="battle-meta"></p>
+      <p class="battle-next"></p>
+    </div>
+    <div class="wall"></div>
+    <div class="card-counts"></div>
+  </section>
+
+  <section id="awards-view" class="screen-awards" hidden>
+    <div class="award-box"></div>
+    <div class="vote-box" hidden>
+      <div class="wall vote-wall"></div>
+      <p class="vote-progress"></p>
+    </div>
+  </section>
+
+  <section id="board-view" class="screen-board" hidden>
+    <ol id="board" class="board"></ol>
+  </section>
+
+  <section id="phase-view" class="screen-main" hidden>
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-xl">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+    <p class="label">已加入 <span id="count">0</span> 人</p>
+    <ul id="players" class="chips"></ul>
+  </section>
+  <p id="sync-status" class="sync-status"></p>
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/sound.js') }}"></script>
+<script src="{{ url_for('static', filename='js/moments.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/screen.js') }}"></script>
+{% endblock %}

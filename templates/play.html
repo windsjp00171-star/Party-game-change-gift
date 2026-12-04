@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}派對房 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <section id="instruction" class="instruction" aria-live="polite" hidden>
+    <div class="instr-text">
+      <p id="instr-title" class="instr-title"></p>
+      <p id="instr-detail" class="instr-detail"></p>
+    </div>
+    <p id="countdown" class="countdown" hidden></p>
+  </section>
+  <p class="label"><span id="me-avatar"></span> 嗨，<strong id="me">⋯</strong></p>
+  <section id="phase-block">
+    <p class="label">目前階段</p>
+    <p id="phase" class="phase-lg">讀取中⋯</p>
+    <p id="phase-progress" class="muted"></p>
+  </section>
+
+  <section id="rules-view" hidden></section>
+
+  <section id="game-view" class="play-game" hidden>
+    <div class="prompt-card small g-prompt">
+      <p class="g-context"></p>
+      <p class="g-text"></p>
+    </div>
+    <div class="g-choices"></div>
+    <button class="btn big g-submit" type="button" disabled>送出，鎖定答案</button>
+    <div class="g-status"></div>
+  </section>
+
+  <section id="battle-view" hidden>
+    <div class="pick-panel"></div>
+    <div class="card-panel"></div>
+    <p class="card-none muted" hidden>你現在沒有可以出的卡，看看別人會不會出手⋯</p>
+    <h2 class="mini-title">我手上的禮物</h2>
+    <div class="my-gifts gift-tags"></div>
+    <h2 class="mini-title">我的道具卡</h2>
+    <div class="my-cards"></div>
+  </section>
+
+  <section id="awards-view" hidden>
+    <div class="award-box"></div>
+    <p class="won g-big" hidden>🏆 你得獎了！</p>
+    <div class="vote-panel" hidden>
+      <div class="number-grid vote-numbers"></div>
+      <button class="btn big vote-submit" type="button" disabled>投這份！</button>
+    </div>
+    <p class="voted g-big" hidden>已投票，等揭曉⋯</p>
+    <div class="final-card" hidden>
+      <img class="card-image" alt="全體簽名聖誕卡" hidden>
+      <a class="btn big card-link" hidden>下載簽名卡</a>
+      <p class="muted small">iPhone 也可以長按圖片「加入照片」。</p>
+    </div>
+  </section>
+
+  <section id="board-view" class="card" hidden>
+    <p class="g-big">你目前第 <span id="my-rank">-</span> 名 · <span id="my-score">0</span> 分</p>
+    <ol id="board" class="board small"></ol>
+  </section>
+
+  <section id="lobby-view" class="card" hidden>
+    <p>你的禮物號碼：</p>
+    <div id="gift-tags" class="gift-tags"></div>
+    <p class="muted">等大家入場，主持人準備好就會開始。</p>
+  </section>
+
+  <p class="muted footer-info">房間裡有 <span id="count">0</span> 人，已入場 <span id="ready-count">0</span> 人</p>
+  <p id="msg" class="error" role="alert"></p>
+  <p id="sync-status" class="sync-status"></p>
+  {% include "_rules_dialog.html" %}
+</main>
+{% endblock %}
+{% block scripts %}
+{% include "_sync_scripts.html" %}
+<script src="{{ url_for('static', filename='js/pages/play.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="熱可可">
+<title>熱可可</title>
+<defs><filter id="s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter></defs>
+<g filter="url(#s)" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><rect x="40" y="66" width="104" height="104" rx="18"/><circle cx="152" cy="112" r="28"/><path d="M70 50 Q60 34 72 22 M100 50 Q90 34 102 22" fill="none"/></g>
+<path d="M72 54 Q62 40 74 26 M102 54 Q92 40 104 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+<path d="M140 92 C170 88 172 136 140 134" fill="none" stroke="#3A2A1A" stroke-width="16" stroke-linecap="round"/>
+<path d="M140 92 C170 88 172 136 140 134" fill="none" stroke="#D7263D" stroke-width="8" stroke-linecap="round"/>
+<rect x="40" y="66" width="104" height="104" rx="18" fill="#D7263D" stroke="#3A2A1A" stroke-width="5"/>
+<ellipse cx="92" cy="70" rx="48" ry="10" fill="#7A4A2A" stroke="#3A2A1A" stroke-width="4"/>
+<rect x="62" y="56" width="20" height="18" rx="5" fill="#fff" stroke="#3A2A1A" stroke-width="3" transform="rotate(-12 72 65)"/>
+<rect x="96" y="54" width="20" height="18" rx="5" fill="#FFE3EC" stroke="#3A2A1A" stroke-width="3" transform="rotate(10 106 63)"/>
+<path d="M40 150 h104" stroke="#fff" stroke-width="5" stroke-dasharray="10 8" opacity="0.7"/>
+<ellipse cx="78" cy="112" rx="6" ry="8" fill="#3A2A1A"/><circle cx="80" cy="109" r="2.2" fill="#fff"/><ellipse cx="106" cy="112" rx="6" ry="8" fill="#3A2A1A"/><circle cx="108" cy="109" r="2.2" fill="#fff"/><ellipse cx="66" cy="124" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><ellipse cx="118" cy="124" rx="7" ry="4" fill="#FF8FAB" opacity="0.9"/><path d="M84 124 Q92 132 100 124" fill="none" stroke="#3A2A1A" stroke-width="4" stroke-linecap="round"/>
+</svg>

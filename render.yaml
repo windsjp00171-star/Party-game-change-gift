@@ -1,0 +1,21 @@
+# Render Blueprint：在 Render 後台 New → Blueprint 選這個 repo 即可建立服務。
+# 金鑰（SUPABASE_*）標記 sync: false，建立時 Render 會請你手動填，不會寫進 repo。
+services:
+  - type: web
+    name: partyroom
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --worker-class gthread --workers 2 --threads 8 --timeout 30
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

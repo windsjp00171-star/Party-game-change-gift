@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}自訂題目 · {{ code }}{% endblock %}
+{% block content %}
+<main class="wrap" data-code="{{ code }}">
+  <a class="btn ghost" href="/host/{{ code }}/control">回控制台</a>
+  <h1>自訂題目</h1>
+  <p class="muted">房號 <strong>{{ code }}</strong>。每行一題，直接改字、刪行、加行都可以。建議派對開始前改好。</p>
+  <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開。</p>
+
+  <form id="setup-form" hidden>
+    <section class="card" id="sec-intro">
+      <h2>入場匿名題目</h2>
+      <p class="muted small">每位玩家從這裡隨機抽 3 題回答，答案會變成「猜猜這是誰」的題目。只寫 3 題 = 大家都答同樣 3 題。</p>
+      <p class="lock-note" hidden>🔒 已經有人開始回答，不能再改。</p>
+      <label for="intro" class="sr-only">入場題目</label>
+      <textarea id="intro" rows="10"></textarea>
+      <div class="setup-row">
+        <span class="muted small" id="intro-count"></span>
+        <button type="button" class="btn ghost-inline small-btn" data-reset="intro">恢復預設</button>
+      </div>
+    </section>
+
+    <section class="card" id="sec-guess_who">
+      <h2>猜猜這是誰</h2>
+      <p class="lock-note" hidden>🔒 這個遊戲已經開始，不能再改。</p>
+      <div class="setup-nums">
+        <label>題數 <input type="number" id="gw-rounds" inputmode="numeric"></label>
+        <label>每題秒數 <input type="number" id="gw-seconds" inputmode="numeric"></label>
+      </div>
+    </section>
+
+    <section class="card" id="sec-most_likely">
+      <h2>誰最可能⋯⋯</h2>
+      <p class="muted small">每場從這裡隨機抽題。</p>
+      <p class="lock-note" hidden>🔒 這個遊戲已經開始，不能再改。</p>
+      <label for="ml" class="sr-only">誰最可能題目</label>
+      <textarea id="ml" rows="10"></textarea>
+      <div class="setup-row">
+        <span class="muted small" id="ml-count"></span>
+        <button type="button" class="btn ghost-inline small-btn" data-reset="ml">恢復預設</button>
+      </div>
+      <div class="setup-nums">
+        <label>題數 <input type="number" id="ml-rounds" inputmode="numeric"></label>
+        <label>每題秒數 <input type="number" id="ml-seconds" inputmode="numeric"></label>
+      </div>
+    </section>
+
+    <section class="card" id="sec-gift_mode">
+      <h2>交換禮物玩法</h2>
+      <p class="lock-note" hidden>🔒 已經發出禮物號碼，不能再換。</p>
+      <div id="gift-modes" class="choices"></div>
+    </section>
+
+    <button class="btn big" type="submit">儲存</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/setup.js') }}"></script>
+{% endblock %}

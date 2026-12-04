@@ -1,0 +1,109 @@
+// 各畫面共用的顯示：目前階段、進度、人數、名單、頭像。只用 textContent，不用 innerHTML。
+(function () {
+  "use strict";
+
+  // 頭像：向量插畫（static/img/avatars/*.svg，由 tools/draw_art.py 產生）。key 與 engine/avatars.py 一致。
+  const AVATARS = ["tree", "star", "bell", "gift", "snowman", "reindeer", "stocking", "candy", "snowflake", "mitten", "cocoa", "cookie"];
+  const AVATAR_LABELS = {
+    tree: "聖誕樹", star: "星星", bell: "鈴鐺", gift: "禮物", snowman: "雪人", reindeer: "麋鹿",
+    stocking: "聖誕襪", candy: "糖果", snowflake: "雪花", mitten: "手套", cocoa: "熱可可", cookie: "薑餅",
+  };
+  const PEN_COLORS = ["#D7263D", "#1B4332", "#2D5DA8", "#7A3E9D", "#B85C00", "#0F766E", "#C2185B"];
+  const GIFT_KIND_LABEL = { normal: "禮物", heaven: "天堂禮物", hell: "地獄禮物" };
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  // 頭像圖片元素；cls 決定大小（見 theme.css 的 .avatar-img）
+  function avatarImg(key, cls) {
+    const img = document.createElement("img");
+    img.className = "avatar-img" + (cls ? " " + cls : "");
+    img.src = "/static/img/avatars/" + (AVATARS.indexOf(key) >= 0 ? key : "star") + ".svg";
+    img.alt = AVATAR_LABELS[key] || "";
+    img.decoding = "async";
+    return img;
+  }
+
+  // 頭像＋文字（名單、得票、排行榜⋯⋯）
+  function withAvatar(el, key, text) {
+    el.replaceChildren(avatarImg(key), document.createTextNode(" " + text));
+    return el;
+  }
+
+  function renderBasics(state) {
+    setText("phase", state.phase_label);
+    setText(
+      "phase-progress",
+      "第 " + (state.phase_index + 1) + " / " + state.phase_count + " 階段" +
+        (state.next_phase_label ? "，下一個：" + state.next_phase_label : "")
+    );
+    setText("count", String(state.player_count));
+    setText("ready-count", String(state.ready_count));
+    setText("gift-mode", state.gift_mode_label);
+    const list = document.getElementById("players");
+    if (list) {
+      list.replaceChildren();
+      state.players.forEach(function (p) {
+        const li = document.createElement("li");
+        withAvatar(li, p.avatar, p.nickname + (p.ready ? " ✓" : "（入場中）"));
+        if (!p.ready) li.classList.add("pending");
+        list.appendChild(li);
+      });
+    }
+  }
+
+  // 禮物號碼吊牌（手機用）
+  function renderGiftTags(container, gifts) {
+    container.replaceChildren();
+    gifts.forEach(function (g) {
+      const tag = document.createElement("div");
+      tag.className = "gift-tag kind-" + g.kind;
+      const label = document.createElement("span");
+      label.className = "gift-kind";
+      label.textContent = GIFT_KIND_LABEL[g.kind] || "禮物";
+      const num = document.createElement("span");
+      num.className = "gift-number";
+      num.textContent = g.number;
+      tag.append(label, num);
+      container.appendChild(tag);
+    });
+  }
+
+  // ---------- 「現在要做什麼」提示條與倒數 ----------
+  // 倒數用伺服器時間校正：每次拿到 state 就記下「伺服器時間 − 本機時間」的差。
+  let clockOffset = 0;
+  let deadlineMs = null;
+  let ticker = null;
+
+  function tick() {
+    const el = document.getElementById("countdown");
+    if (!el) return;
+    if (deadlineMs === null) { el.hidden = true; return; }
+    const left = Math.max(0, Math.ceil((deadlineMs - (Date.now() + clockOffset)) / 1000));
+    el.hidden = false;
+    el.textContent = String(left);
+    el.classList.toggle("urgent", left <= 5);
+  }
+
+  function renderInstruction(instr, state) {
+    const box = document.getElementById("instruction");
+    if (!box) return;
+    box.hidden = !instr;
+    if (instr) {
+      setText("instr-title", instr.title);
+      setText("instr-detail", instr.detail);
+    }
+    if (state.server_time) clockOffset = Date.parse(state.server_time) - Date.now();
+    deadlineMs = state.deadline ? Date.parse(state.deadline) : null;
+    if (!ticker) ticker = window.setInterval(tick, 250);
+    tick();
+  }
+
+  window.PartyView = {
+    renderInstruction: renderInstruction,
+    AVATARS: AVATARS, AVATAR_LABELS: AVATAR_LABELS, PEN_COLORS: PEN_COLORS,
+    setText: setText, avatarImg: avatarImg, withAvatar: withAvatar, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
+  };
+})();
