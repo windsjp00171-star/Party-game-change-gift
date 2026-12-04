@@ -91,6 +91,10 @@ def locks(room: dict) -> dict:
     }
 
 
+def muted(room: dict) -> bool:
+    return bool(_settings(room).get("muted"))
+
+
 def view(room: dict) -> dict:
     """主持人設定頁要的資料：目前值、預設值、哪些已鎖住。"""
     from engine import lobby
@@ -100,6 +104,7 @@ def view(room: dict) -> dict:
         "most_likely_questions": most_likely_questions(room),
         "params": {g: {k: game_params(room, g)[k] for k in ("rounds", "seconds")} for g in GAMES},
         "gift_mode": lobby.gift_mode(room),
+        "muted": muted(room),
         "gift_modes": [{"key": k, "label": v} for k, v in lobby.GIFT_MODE_LABELS.items()],
         "defaults": {
             "intro_questions": [q["text"] for q in default_intro_questions()],
@@ -192,6 +197,11 @@ def update(room: dict, body: dict) -> dict:
         if lock["gift_mode"] and body["gift_mode"] != lobby.gift_mode(room):
             raise RoomError("已經發出禮物號碼，不能再換玩法", 409)
         changes["gift_mode"] = body["gift_mode"]
+
+    if "muted" in body:  # 大螢幕一鍵靜音，任何時候都能切
+        if not isinstance(body["muted"], bool):
+            raise RoomError("格式不對")
+        changes["muted"] = body["muted"]
 
     if not changes:
         return room

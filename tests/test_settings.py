@@ -109,3 +109,12 @@ def test_guess_who_context_uses_custom_question_text(client, fake):
 def test_setup_page_renders(client):
     code = _room(client)["code"]
     assert client.get(f"/host/{code}/setup").status_code == 200
+
+
+def test_host_can_mute_screen(client):
+    created = _room(client)
+    code, host = created["code"], created["host_token"]
+    assert _state(client, code)["muted"] is False
+    assert _save(client, code, host, {"muted": True}).get_json()["muted"] is True
+    assert _state(client, code)["muted"] is True
+    assert _save(client, code, host, {"muted": "yes"}).status_code == 400

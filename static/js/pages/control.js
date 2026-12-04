@@ -104,7 +104,40 @@
     }
   }
 
-  sync = startSync(code, { onState: onState, onProgress: fetchProgress });
+  // 大螢幕一鍵靜音（存在房間設定，大螢幕跟著狀態切換）
+  const muteBtn = document.getElementById("mute");
+  function renderMute() {
+    if (!current) return;
+    muteBtn.textContent = current.muted ? "🔇 大螢幕音效：關" : "🔊 大螢幕音效：開";
+  }
+  muteBtn.addEventListener("click", async function () {
+    if (!current) return;
+    muteBtn.disabled = true;
+    try {
+      await PR.request("POST", "/api/rooms/" + code + "/settings", { headers: { "X-Host-Token": token }, body: { muted: !current.muted } });
+      sync.refresh();
+    } catch (e) {
+      msg.textContent = e.message;
+    } finally {
+      muteBtn.disabled = false;
+    }
+  });
+
+  // 亮色模式：場地很亮時控制台切成奶油白底（只影響這支手機，記在 localStorage）
+  const themeKey = "partyroom:theme";
+  const themeBtn = document.getElementById("theme");
+  function applyTheme(light) {
+    document.body.classList.toggle("light", light);
+    themeBtn.textContent = light ? "🌙 深色模式" : "☀️ 亮色模式";
+  }
+  applyTheme(PR.storage.get(themeKey) === "light");
+  themeBtn.addEventListener("click", function () {
+    const light = !document.body.classList.contains("light");
+    PR.storage.set(themeKey, light ? "light" : "dark");
+    applyTheme(light);
+  });
+
+  sync = startSync(code, { onState: function (st) { onState(st); renderMute(); }, onProgress: fetchProgress });
   advanceBtn.addEventListener("click", function () { hostPost("advance", "已經有人推進過了，畫面已更新"); });
   extendBtn.addEventListener("click", function () { hostPost("extend", "這一步已經結束了，畫面已更新"); });
 })();

@@ -1,0 +1,148 @@
+/* 里程碑 6：視覺打磨——「暖黃燈串下的客廳派對」。
+   疊在 base.css 之上：字型、背景光暈與燈串、紙卡材質、按鈕手感。
+   原則：有手作與材質感、每張卡微微歪斜；不要幾何扁平、不要整站同一種 ease-in-out。 */
+
+:root {
+  --font-title: "Huninn", "jf open 粉圓", "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-hand: "Caveat", "Huninn", cursive;
+  --kraft: #C9A27A;
+  --kraft-dark: #8A6A48;
+  --ink: #3A2A1A;
+  --pink: #FF8FAB;
+  --spring: cubic-bezier(.3, 1.6, .5, 1);
+  --spring-big: cubic-bezier(.3, 1.9, .45, 1);
+  --paper-grain:
+    repeating-linear-gradient(115deg, rgba(120, 80, 40, 0.035) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(25deg, rgba(120, 80, 40, 0.03) 0 1px, transparent 1px 5px);
+}
+
+body { font-family: var(--font-body); background: var(--bg); position: relative; min-height: 100vh; overflow-x: hidden; }
+h1, h2, .btn, .phase-lg, .phase-xl, .instr-title, .g-big, .g-text, .award-title, .award-winner,
+.play-title, .xmas-title, .battle-meta, .item-name, .gift-kind { font-family: var(--font-title); font-weight: 400; }
+.wall-number, .gift-number, .number-btn, .countdown, .g-delta, .board-score, .board-rank, .code, .xmas-sub,
+.wall-badge { font-family: var(--font-hand); }
+.wall-number, .gift-number, .countdown, .g-delta { font-weight: 700; }
+
+/* ---------- 背景：暖色燈光暈 ---------- */
+.bg-glow {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vmax 30vmax at 12% 0%, rgba(242, 193, 78, 0.16), transparent 70%),
+    radial-gradient(35vmax 28vmax at 88% 4%, rgba(255, 143, 171, 0.12), transparent 70%),
+    radial-gradient(50vmax 40vmax at 50% 110%, rgba(215, 38, 61, 0.12), transparent 70%),
+    var(--bg);
+}
+
+/* 大螢幕：燈串（燈泡慢慢呼吸閃爍）與飄雪 */
+.garland { position: fixed; top: 0; left: 0; right: 0; height: 120px; pointer-events: none; z-index: 0; }
+.garland-wire { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bulb {
+  position: absolute; left: var(--x); top: 34px; width: 16px; height: 22px; border-radius: 50% 50% 45% 45%;
+  background: #FFD77A; box-shadow: 0 0 18px 8px rgba(255, 215, 122, 0.45);
+  animation: twinkle 2.6s ease-in-out infinite alternate; animation-delay: var(--d);
+}
+.bulb:nth-child(odd) { top: 58px; }
+.bulb.b1 { background: #FF5C6E; box-shadow: 0 0 18px 8px rgba(255, 92, 110, 0.4); }
+.bulb.b2 { background: #FFB3C6; box-shadow: 0 0 18px 8px rgba(255, 179, 198, 0.4); }
+.bulb.b3 { background: #B8F0D6; box-shadow: 0 0 18px 8px rgba(184, 240, 214, 0.35); }
+@keyframes twinkle { 0% { opacity: 0.55; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1.05); } }
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.screen .screen-layout { position: relative; z-index: 1; padding-top: 110px; }
+
+.sound-unlock {
+  position: fixed; right: 24px; bottom: 56px; z-index: 50; font: inherit; font-family: var(--font-title); font-size: 22px;
+  padding: 12px 22px; border: 0; border-radius: 999px; background: var(--gold); color: var(--ink); cursor: pointer;
+  box-shadow: 0 6px 0 #B98A1E, 0 12px 24px rgba(0, 0, 0, 0.35); animation: nudge 1.6s var(--spring) infinite;
+}
+@keyframes nudge { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-8px) rotate(-3deg); } }
+
+/* ---------- 紙卡材質 ---------- */
+.instruction, .prompt-card, .xmas-card, .award-card, .item-card, .play-card {
+  background-image: var(--paper-grain);
+}
+.instruction { background-color: var(--fg); transform: rotate(-0.4deg); border-radius: 16px 18px 14px 20px; }
+.prompt-card { background-color: var(--fg); position: relative; }
+.prompt-card::before { /* 紙膠帶 */
+  content: ""; position: absolute; top: -14px; left: 42%; width: 120px; height: 30px;
+  background: rgba(255, 143, 171, 0.75); transform: rotate(-4deg); border-radius: 2px;
+}
+.xmas-card { background-color: var(--fg); }
+.award-card { background-color: var(--fg); }
+.card { border: 1px solid rgba(255, 248, 231, 0.08); }
+
+/* 牛皮紙吊牌：打洞＋繩子 */
+.wall-tag.opened, .gift-tag, .number-btn {
+  background-image: var(--paper-grain), linear-gradient(160deg, rgba(255,255,255,0.18), rgba(0,0,0,0.06));
+}
+.wall-tag::before, .gift-tag::before {
+  content: ""; position: absolute; top: 8px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
+  border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.gift-tag { position: relative; padding-top: 22px; }
+.wall-tag { padding-top: 20px; }
+
+/* 貼紙頭像：白邊、陰影、微歪 */
+.g-icon, .award-winner, .chips li, .g-choice .g-icon { text-shadow: none; }
+.g-avatar .g-icon, .g-choice .g-icon {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 4px #fff, 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.g-avatar:nth-child(3n) .g-icon { transform: rotate(6deg); }
+.g-avatar:nth-child(3n+1) .g-icon { transform: rotate(-5deg); }
+
+/* ---------- 按鈕手感：按下壓、放開彈 ---------- */
+.btn { box-shadow: 0 6px 0 #8E1426; transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring); }
+.btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #8E1426; transition-duration: 0.05s; }
+.btn.ghost, .btn.ghost-inline { box-shadow: none; }
+.number-btn, .g-choice, .avatar-btn { transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring); }
+
+/* 倒數最後 5 秒：數字變大、鈴鐺搖晃 */
+.countdown.urgent { animation: bell-shake 0.5s var(--spring) infinite; background: var(--accent); }
+.countdown.urgent::after { content: "🔔"; position: absolute; transform: translate(34px, -34px); font-size: 0.6em; }
+.countdown { position: relative; }
+@keyframes bell-shake {
+  0% { transform: scale(1) rotate(0); } 25% { transform: scale(1.22) rotate(-8deg); }
+  50% { transform: scale(1.12) rotate(6deg); } 100% { transform: scale(1.18) rotate(0); }
+}
+
+/* ---------- 特效用的元素（fx.js 建立） ---------- */
+.fx-sticker {
+  position: fixed; z-index: 60; pointer-events: none; font-family: var(--font-title); font-size: 48px;
+  color: var(--fg); background: var(--accent); padding: 10px 26px; border: 5px solid var(--fg); border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); white-space: nowrap;
+}
+.fx-bubble {
+  position: fixed; z-index: 55; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(242, 193, 78, 0.35) 45%, rgba(242, 193, 78, 0.15) 70%);
+  box-shadow: 0 0 40px 12px rgba(242, 193, 78, 0.55), inset 0 0 30px rgba(255, 215, 122, 0.8);
+}
+.fx-flyer {
+  position: fixed; z-index: 58; pointer-events: none; font-size: 64px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+}
+.fx-spotlight {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: radial-gradient(circle 30vmin at var(--sx, 50%) 45%, transparent 0 60%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* ---------- 主持控制台：奶油白底（場地很亮時） ---------- */
+body.light {
+  --bg: #FFF8E7; --fg: #3A2A1A; --muted: #6B5440; --card: rgba(58, 42, 26, 0.06);
+}
+body.light .instruction, body.light .prompt-card { background-color: #fff; }
+body.light .btn { color: #FFF8E7; }
+body.light .bg-glow { background: var(--bg); }
+.theme-toggle { float: right; margin-left: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .sound-unlock, .countdown.urgent { animation: none; }
+  .snow { display: none; }
+}
+
+/* 揭曉前的鼓聲：先藏住得票長條與答案 */
+#game-view.drumroll .g-bars, #game-view.drumroll .g-avatars { opacity: 0; }
+#game-view .g-bars { transition: opacity 0.2s; }
+.prompt-card { transform-style: preserve-3d; }
+
+.host-toggles { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; clear: both; }
+.host-toggles .btn { flex: 1; }

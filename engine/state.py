@@ -5,7 +5,7 @@
 """
 from datetime import datetime, timezone
 
-from engine import flow, games, instructions, lobby, playbook, rooms
+from engine import flow, games, instructions, lobby, playbook, rooms, settings
 from engine.games import awards, gift_battle
 
 
@@ -54,6 +54,7 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "deadline": data.get("deadline"),
         "server_time": datetime.now(timezone.utc).isoformat(),
         "gift_mode": mode,
+        "muted": settings.muted(room),
         "gift_mode_label": lobby.GIFT_MODE_LABELS[mode],
         "players": [
             {"id": p["id"], "nickname": p["nickname"], "avatar": p.get("avatar"), "ready": bool(p.get("onboarded_at"))}

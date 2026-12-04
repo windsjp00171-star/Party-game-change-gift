@@ -447,7 +447,8 @@ def plan_card(room: dict, player: dict, body: dict, players: list[dict]) -> Plan
     event_id = str(uuid.uuid4())
     history = _push_history(data, [g for g, _ in changes], card["id"], event_id)
     new = {**data, "step": "resolving", "deadline": None, "history": history,
-           "result": {"kind": kind_name, "text": text, "numbers": sorted({g["number"] for g, _ in changes})},
+           "result": {"kind": kind_name, "text": text, "numbers": sorted({g["number"] for g, _ in changes}),
+                      "focus": changes[0][0]["number"]},  # 畫面特效的焦點：被搶／被塞的那份
            "from_last_chance": step == "last_chance"}
 
     def after(rm):

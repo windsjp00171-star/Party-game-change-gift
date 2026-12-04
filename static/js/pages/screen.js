@@ -33,7 +33,7 @@
       replayQueue = replayQueue.then(function () {
         return Signature.replay(canvas, sig.strokes, colorFor(index), 3500).then(function () {
           cell.classList.remove("arriving");
-          cell.classList.add("pop");
+          Moments.signatureLanded(cell);
         });
       });
     } else {
@@ -130,6 +130,7 @@
       if (inBattle) PartyBattle.renderScreen(state, battleView);
       if (inGame) PartyGame.renderScreen(state, gameView);
       if (inBoard) PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 10);
+      Moments.onState(state);
       setProgressPolling((inGame && state.game.step === "asking") || (inAwards && state.awards.step === "voting"));
       if (state.gift_mode !== "classic") {
         document.getElementById("gift-reminder").textContent =

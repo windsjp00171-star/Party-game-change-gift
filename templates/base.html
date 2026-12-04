@@ -3,16 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B4332">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="supabase-url" content="{{ supabase_url }}">
   <meta name="supabase-anon-key" content="{{ supabase_anon_key }}">
   <title>{% block title %}派對房{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {# 粉圓體（標題、按鈕）、Noto Sans TC（內文）、Caveat（號碼、分數） #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Caveat:wght@700&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+  {# 背景：暖色光暈（全部頁面）；燈串與飄雪只在大螢幕 #}
+  <div class="bg-glow" aria-hidden="true"></div>
+  {% block decor %}{% endblock %}
   {% block content %}{% endblock %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
   <script src="{{ url_for('static', filename='js/view.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

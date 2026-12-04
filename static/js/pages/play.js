@@ -103,6 +103,24 @@
     play: function (body) { return battlePost("gift/card", body); },
   };
 
+  // 手機上的小慶祝：猜中、拿到道具卡、得獎（每個步驟只放一次）
+  const celebrated = {};
+  function phoneMoments(prev, s) {
+    const me = s.me;
+    if (!prev || !me) return;
+    const once = function (key, fn) { if (!celebrated[key]) { celebrated[key] = true; fn(); } };
+    if (me.game && me.game.correct && s.game && s.game.step === "revealing") {
+      once("q" + s.step_no, function () { FX.celebrate(); FX.buzz(60); });
+    }
+    if (s.phase === "deal_cards" && prev.phase !== "deal_cards") {
+      once("deal", function () { FX.celebrate(); FX.buzz(60); });
+    }
+    if (me.awards && me.awards.won) once("a" + s.step_no, function () { FX.celebrate(); FX.buzz([60, 60, 120]); });
+    if (me.battle && me.battle.is_actor && s.battle && s.battle.step === "picking") {
+      once("turn" + s.step_no, function () { FX.buzz([80, 60, 80]); });
+    }
+  }
+
   sync = startSync(code, {
     headers: function () { return { "X-Player-Token": token }; },
     onState: function (state) {
@@ -120,6 +138,7 @@
         PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
       }
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
+      phoneMoments(lastState, state);
       lastState = state;
       const inAwards = (!!state.awards || state.phase === "ended") && !!me;
       awardsView.hidden = !inAwards;

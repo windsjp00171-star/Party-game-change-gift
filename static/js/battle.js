@@ -30,6 +30,7 @@
     const kindCls = g.kind ? " kind-" + g.kind : " kind-unknown";
     const tag = el("div", "wall-tag" + kindCls + (g.opened ? " opened" : "") + (g.locked ? " locked" : "") +
       (g.number === current ? " current" : "") + (compact ? " compact" : ""));
+    tag.dataset.number = String(g.number);
     tag.append(el("span", "wall-number", String(g.number)));
     let who = "未拆";
     if (g.opened) who = g.holder || "—";
