@@ -16,8 +16,9 @@
       <p class="xmas-sub"><span id="card-date"></span> · 房號 {{ code }}</p>
       <div id="sig-grid" class="sig-grid"></div>
       <p id="sig-empty" class="xmas-empty">掃右邊的 QR 加入，你的簽名會寫在這裡</p>
+      <a id="card-download" class="card-download" hidden>下載這張卡</a>
     </div>
-    <aside class="screen-side">
+    <aside class="screen-side" id="lobby-side">
       <img class="qr" src="{{ url_for('pages.qr', code=code, kind='join') }}" alt="掃描加入房間 {{ code }}" width="320" height="320">
       <p class="code">{{ code }}</p>
       <p class="screen-count">已入場 <span id="ready-count">0</span> 人</p>
@@ -44,6 +45,14 @@
     <div class="card-counts"></div>
   </section>
 
+  <section id="awards-view" class="screen-awards" hidden>
+    <div class="award-box"></div>
+    <div class="vote-box" hidden>
+      <div class="wall vote-wall"></div>
+      <p class="vote-progress"></p>
+    </div>
+  </section>
+
   <section id="board-view" class="screen-board" hidden>
     <ol id="board" class="board"></ol>
   </section>
@@ -60,6 +69,5 @@
 {% endblock %}
 {% block scripts %}
 {% include "_sync_scripts.html" %}
-<script src="{{ url_for('static', filename='js/signature.js') }}"></script>
 <script src="{{ url_for('static', filename='js/pages/screen.js') }}"></script>
 {% endblock %}

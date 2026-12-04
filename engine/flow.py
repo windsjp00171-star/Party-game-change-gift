@@ -5,7 +5,7 @@
 真正的寫入、防重複推進由 engine/rooms.py 的 advance 負責。
 """
 from engine import games, playbook
-from engine.games import gift_battle
+from engine.games import awards, gift_battle
 from engine.plan import Plan  # noqa: F401  （其他模組沿用 flow.Plan）
 
 
@@ -20,6 +20,8 @@ def enter_phase(room: dict, idx: int, players: list[dict]) -> Plan:
         return Plan(phase, games.enter(room, phase, _base(idx), players))
     if phase == "deal_cards":
         return Plan(phase, _base(idx), after=lambda r: gift_battle.deal_cards(r, players))
+    if phase == awards.MODULE:
+        return awards.enter(room, _base(idx), players)
     if phase == gift_battle.MODULE:
         plan = gift_battle.enter(room, _base(idx), players)
         if not _has_cards(room):  # 劇本沒有發卡階段時，進交換禮物前補發
@@ -58,6 +60,11 @@ def plan_next(room: dict, players: list[dict], trigger: str = "host") -> Plan | 
         if result != gift_battle.LEAVE:
             return result
 
+    if phase == awards.MODULE:
+        result = awards.plan_next(room, players, trigger)
+        if result != awards.LEAVE:
+            return result
+
     if idx >= len(seq) - 1:
         return None
     return enter_phase(room, idx + 1, players)
@@ -73,6 +80,10 @@ def host_action(room: dict, players: list[dict] | None = None) -> tuple[str | No
         label, ready = gift_battle.host_action(room, players)
         if label:
             return label, ready
+    if phase == awards.MODULE:
+        label = awards.host_action(room)
+        if label:
+            return label, True
     label = _host_action_label(room, seq, data, idx, phase)
     return label, label is not None
 

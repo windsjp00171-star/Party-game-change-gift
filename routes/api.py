@@ -2,7 +2,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from engine import games, lobby, rooms, settings
-from engine.games import gift_battle
+from engine.games import awards, gift_battle
 from engine.state import build_state
 from routes.decorators import host_required, player_optional, player_required, room_required
 
@@ -140,6 +140,15 @@ def gift_undo(code):
     body = request.get_json(silent=True) or {}
     room, moved = rooms.transition(g.room, _expected_step(body), gift_battle.plan_undo)
     return _battle_reply(room, moved)
+
+
+@bp.post("/rooms/<code>/awards/vote")
+@player_required
+def awards_vote(code):
+    """最佳送禮人投票：投一份禮物的號碼（不能投自己帶的）。"""
+    body = request.get_json(silent=True) or {}
+    awards.vote(g.room, g.player, body.get("number"))
+    return _me_state(code)
 
 
 @bp.get("/rooms/<code>/progress")

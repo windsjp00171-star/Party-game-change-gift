@@ -58,6 +58,16 @@
           if (window.confirm("確定要撤回上一步嗎？")) hostPost("gift/undo", "畫面已更新");
         });
     }
+    const hostAwards = document.getElementById("host-awards");
+    const a = state.awards;
+    hostAwards.hidden = !a && state.phase !== "ended";
+    if (!hostAwards.hidden) {
+      const final = state.phase === "ended" || (a && a.step === "card");
+      PartyView.setText("host-award-text", a && a.award ? a.award.icon + " " + a.award.title + "：" +
+        (a.award.winners.map(function (w) { return w.nickname; }).join("、") || "從缺") : "");
+      PartyView.setText("host-vote-progress", a && a.step === "voting" ? "已投票 " + a.answered + " / " + a.total : "");
+      if (final) PartyAwards.showCard(code, null, document.getElementById("host-card-link"));
+    }
     renderButtons();
     const asking = !!(state.game && state.game.step === "asking");
     if (asking && !progressTimer) progressTimer = window.setInterval(fetchProgress, 3000);

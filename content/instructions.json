@@ -4,7 +4,7 @@
     "key：階段 或 階段.小步驟（例如 gift_battle.card_window）；找不到就用 _default。",
     "身分：screen（大螢幕）、host（主持人）、author（這題答案的作者）、actor（輪到的人）、onboarding（還沒完成入場的人）、player（其他玩家）。",
     "找不到某個身分的文字時，玩家類身分會退回 player。",
-    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{next_action} 主持人主按鈕上的字、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數、{question} 題目、{prompt_no}／{prompt_count} 第幾題／共幾題、{answer} 答案作者（只在揭曉時有值）、{winners} 得票最高的人（只在揭曉時有值）、{round} 交換禮物的回合名稱、{result} 出卡結果。",
+    "可用的代換：{phase} 階段名稱、{next} 下一個階段、{next_action} 主持人主按鈕上的字、{actor} 輪到的人、{gift} 禮物號碼、{seconds} 這一步的秒數、{ready} 已入場人數、{total} 總人數、{question} 題目、{prompt_no}／{prompt_count} 第幾題／共幾題、{answer} 答案作者（只在揭曉時有值）、{winners} 得票最高的人（只在揭曉時有值）、{round} 交換禮物的回合名稱、{result} 出卡結果、{award_title}／{award_detail}／{award_winners} 目前揭曉的獎項。",
     "倒數秒數不用寫在文字裡，畫面會自動顯示。"
   ],
   "_default": {
@@ -273,18 +273,74 @@
       "detail": "沒有禮物可以交換"
     }
   },
-  "ended": {
+  "awards.award": {
     "screen": {
-      "title": "謝謝大家！",
-      "detail": "聖誕快樂 🎄"
+      "title": "{award_title}：{award_winners}！",
+      "detail": "{award_detail}"
     },
     "host": {
-      "title": "派對結束",
-      "detail": "辛苦了！"
+      "title": "頒獎：{award_title}",
+      "detail": "得主：{award_winners}。大家拍完手後按「{next_action}」"
+    },
+    "player": {
+      "title": "{award_title}：{award_winners}！",
+      "detail": "{award_detail}"
+    }
+  },
+  "awards.voting": {
+    "screen": {
+      "title": "投票：最佳送禮人",
+      "detail": "哪一份禮物最棒？在手機上投一票（不能投自己帶的）"
+    },
+    "host": {
+      "title": "最佳送禮人投票中",
+      "detail": "等大家投票；倒數結束會自動揭曉"
+    },
+    "player": {
+      "title": "哪一份禮物最棒？",
+      "detail": "投一個號碼，揭曉時才知道是誰送的"
+    }
+  },
+  "awards.vote_result": {
+    "screen": {
+      "title": "最佳送禮人：{award_winners}！",
+      "detail": "{award_detail}"
+    },
+    "host": {
+      "title": "最佳送禮人：{award_winners}",
+      "detail": "按「{next_action}」"
+    },
+    "player": {
+      "title": "最佳送禮人：{award_winners}！",
+      "detail": "{award_detail}"
+    }
+  },
+  "awards.card": {
+    "screen": {
+      "title": "聖誕快樂！",
+      "detail": "這是今晚大家一起簽的聖誕卡"
+    },
+    "host": {
+      "title": "全體簽名卡",
+      "detail": "可以在下方下載成圖片。結束時按「{next_action}」"
     },
     "player": {
       "title": "謝謝你來！",
-      "detail": "聖誕快樂"
+      "detail": "這是今晚大家一起簽的聖誕卡，可以下載留念"
+    }
+  },
+  "ended": {
+    "screen": {
+      "title": "謝謝大家！",
+      "detail": "聖誕快樂，明年見 🎄"
+    },
+    "host": {
+      "title": "派對結束",
+      "detail": "辛苦了！簽名卡還可以在下方下載"
+    },
+    "player": {
+      "title": "謝謝你來！",
+      "detail": "聖誕快樂，明年見"
     }
   }
 }

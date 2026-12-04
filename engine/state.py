@@ -6,7 +6,7 @@
 from datetime import datetime, timezone
 
 from engine import flow, games, instructions, lobby, playbook, rooms
-from engine.games import gift_battle
+from engine.games import awards, gift_battle
 
 
 def leaderboard(players: list[dict]) -> list[dict]:
@@ -34,7 +34,10 @@ def build_state(room: dict, player: dict | None = None) -> dict:
     host_action, host_ready = flow.host_action(room, players)
     game, me_game, game_ctx = games.view(room, players, player)
     battle, me_battle, battle_ctx = gift_battle.view(room, players, player)
-    instr = instructions.build(room, players, player, {**game_ctx, **battle_ctx, "next_action": host_action or ""})
+    award_view, me_awards, awards_ctx = awards.view(room, players, player)
+    instr = instructions.build(
+        room, players, player, {**game_ctx, **battle_ctx, **awards_ctx, "next_action": host_action or ""}
+    )
     board = leaderboard(players)
     return {
         "code": room["code"],
@@ -61,13 +64,14 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "leaderboard": board,
         "game": game,
         "battle": battle,
+        "awards": award_view,
         "instructions": {"screen": instr["screen"], "host": instr["host"]},
-        "me": _me(room, player, instr["me"], me_game, board, me_battle) if player else None,
+        "me": _me(room, player, instr["me"], me_game, board, me_battle, me_awards) if player else None,
     }
 
 
 def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None, board: list[dict],
-        me_battle: dict | None = None) -> dict:
+        me_battle: dict | None = None, me_awards: dict | None = None) -> dict:
     step = lobby.onboarding_step(player)
     mine = next((b for b in board if b["id"] == player["id"]), None)
     me = {
@@ -81,6 +85,7 @@ def _me(room: dict, player: dict, instruction: dict | None, me_game: dict | None
         "rank": mine["rank"] if mine else None,
         "game": me_game,
         "battle": me_battle,
+        "awards": me_awards,
     }
     if step == "answers":
         me["questions"] = [{"key": q["key"], "text": q["text"]} for q in lobby.questions_for(room, player)]

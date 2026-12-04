@@ -64,11 +64,14 @@
   const gameView = document.getElementById("game-view");
   const boardView = document.getElementById("board-view");
   const battleView = document.getElementById("battle-view");
+  const awardsView = document.getElementById("awards-view");
   let current = null;
   let progressTimer = null;
   let sync = null;
 
   async function fetchProgress() {
+    const voting = current && current.awards && current.awards.step === "voting";
+    if (voting) { sync.refresh(); return; }
     if (!current || !current.game || current.game.step !== "asking") return;
     try {
       const p = await PR.request("GET", "/api/rooms/" + code + "/progress");
@@ -82,6 +85,26 @@
     if (!on && progressTimer) { window.clearInterval(progressTimer); progressTimer = null; }
   }
 
+  function renderAwards(state) {
+    const a = state.awards;
+    PartyAwards.renderAward(awardsView.querySelector(".award-box"), a.award);
+    const box = awardsView.querySelector(".vote-box");
+    box.hidden = a.step !== "voting";
+    if (a.step === "voting") {
+      const wall = box.querySelector(".vote-wall");
+      wall.replaceChildren();
+      a.options.forEach(function (o) {
+        const tag = document.createElement("div");
+        tag.className = "wall-tag opened";
+        const n = document.createElement("span"); n.className = "wall-number"; n.textContent = o.number;
+        const h = document.createElement("span"); h.className = "wall-holder"; h.textContent = o.holder;
+        tag.append(n, h);
+        wall.appendChild(tag);
+      });
+      box.querySelector(".vote-progress").textContent = "已投票 " + a.answered + " / " + a.total;
+    }
+  }
+
   let firstLoad = true;
   sync = startSync(code, {
     onProgress: fetchProgress,
@@ -89,19 +112,25 @@
       current = state;
       PartyView.renderBasics(state);
       PartyView.renderInstruction(state.instructions.screen, state);
-      const inLobby = state.phase === "lobby";
+      const showCard = state.phase === "ended" || !!(state.awards && state.awards.step === "card");
+      const inLobby = state.phase === "lobby" || showCard;
+      document.getElementById("lobby-side").hidden = showCard;
+      if (showCard) PartyAwards.showCard(code, null, document.getElementById("card-download"));
       const inGame = !!state.game;
       const inBoard = state.phase === "leaderboard";
       const inBattle = !!state.battle;
+      const inAwards = !!state.awards && !showCard;
+      awardsView.hidden = !inAwards;
+      if (inAwards) renderAwards(state);
       lobbyView.hidden = !inLobby;
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
       battleView.hidden = !inBattle;
-      phaseView.hidden = inLobby || inGame || inBoard || inBattle;
+      phaseView.hidden = inLobby || inGame || inBoard || inBattle || inAwards;
       if (inBattle) PartyBattle.renderScreen(state, battleView);
       if (inGame) PartyGame.renderScreen(state, gameView);
       if (inBoard) PartyGame.renderBoard(document.getElementById("board"), state.leaderboard, 10);
-      setProgressPolling(inGame && state.game.step === "asking");
+      setProgressPolling((inGame && state.game.step === "asking") || (inAwards && state.awards.step === "voting"));
       if (state.gift_mode !== "classic") {
         document.getElementById("gift-reminder").textContent =
           "手機上會出現你的天堂、地獄禮物號碼，請寫在吊牌上";

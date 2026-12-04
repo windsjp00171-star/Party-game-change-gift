@@ -114,5 +114,44 @@
     strokes.forEach(function (s) { strokePath(view.ctx, s, view.w, view.h, width, color); });
   }
 
-  window.Signature = { Pad: Pad, replay: replay, drawStatic: drawStatic, ASPECT: ASPECT };
+  // ---------- 全體簽名卡（下載成 PNG） ----------
+  // sigs：/api/rooms/<code>/signatures 的結果；colors：與大螢幕相同順序的筆色。回傳 canvas。
+  function composeCard(sigs, colors, title, subtitle) {
+    const W = 1600, PAD = 70, COLS = sigs.length > 12 ? 5 : 4;
+    const cellW = (W - PAD * 2) / COLS, sigH = cellW / ASPECT, cellH = sigH + 56;
+    const rows = Math.max(1, Math.ceil(sigs.length / COLS));
+    const H = 260 + rows * cellH + PAD;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFF8E7";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#D7263D";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.fillStyle = "#D7263D";
+    ctx.font = "800 96px system-ui, -apple-system, 'Noto Sans TC', sans-serif";
+    ctx.fillText(title, PAD, 150);
+    ctx.fillStyle = "#7A5C3E";
+    ctx.font = "400 34px system-ui, -apple-system, 'Noto Sans TC', sans-serif";
+    ctx.fillText(subtitle, PAD, 210);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    sigs.forEach(function (sig, i) {
+      const x = PAD + (i % COLS) * cellW, y = 250 + Math.floor(i / COLS) * cellH;
+      ctx.save();
+      ctx.translate(x + 10, y);
+      sig.strokes.forEach(function (st) { strokePath(ctx, st, cellW - 20, sigH, Math.max(3, cellW / 70), colors[i % colors.length]); });
+      ctx.restore();
+      ctx.fillStyle = "#5A4632";
+      ctx.font = "400 28px system-ui, -apple-system, 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(sig.nickname, x + cellW / 2, y + sigH + 40);
+      ctx.textAlign = "start";
+    });
+    return canvas;
+  }
+
+  window.Signature = { Pad: Pad, replay: replay, drawStatic: drawStatic, composeCard: composeCard, ASPECT: ASPECT };
 })();
