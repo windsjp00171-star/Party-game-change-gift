@@ -5,6 +5,7 @@ services:
     name: partyroom
     runtime: python
     plan: free
+    region: singapore  # 離台灣最近（Supabase 建在東京）
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --worker-class gthread --workers 2 --threads 8 --timeout 30
     healthCheckPath: /healthz
