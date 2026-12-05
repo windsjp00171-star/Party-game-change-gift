@@ -42,7 +42,9 @@ tests/                 pytest（用記憶體假資料庫，不需要 Supabase）
 ## 一、準備 Supabase（只做一次）
 
 1. 在 Supabase 建一個新專案。
-2. 後台 **SQL Editor** → 貼上 `supabase/migrations/0001_init.sql` 全部內容 → **Run**。
+2. 後台 **SQL Editor** → 依序貼上並執行（**Run**）：
+   - `supabase/migrations/0001_init.sql`（建表）
+   - `supabase/migrations/0002_grant_service_role.sql`（讓伺服器能讀寫資料表；新版 Supabase 必要）
 3. 後台 **Realtime → Settings**：確認 **允許公開頻道**（不要開 "private channels only"）。
    玩家免登入，只能用公開頻道；頻道裡只會傳 `version` 數字，不含任何遊戲內容。
 4. 後台 **Project Settings → API Keys** 記下三個值：
