@@ -7,18 +7,23 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _env(name: str) -> str:
+    """讀環境變數並去掉前後空白與換行（從後台複製貼上時很容易多帶一個換行）。"""
+    return os.environ.get(name, "").strip()
+
+
 def _flag(name: str) -> bool:
-    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+    return _env(name).lower() in {"1", "true", "yes", "on"}
 
 
 class Config:
     DEBUG = _flag("FLASK_DEBUG")
-    SECRET_KEY = os.environ.get("SECRET_KEY") or ("dev-only-secret" if DEBUG else None)
+    SECRET_KEY = _env("SECRET_KEY") or ("dev-only-secret" if DEBUG else None)
 
-    SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
-    SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
-    SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")
-    PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
+    SUPABASE_URL = _env("SUPABASE_URL").rstrip("/")
+    SUPABASE_SERVICE_KEY = _env("SUPABASE_SERVICE_KEY")
+    SUPABASE_ANON_KEY = _env("SUPABASE_ANON_KEY")
+    PUBLIC_BASE_URL = _env("PUBLIC_BASE_URL").rstrip("/")
 
     # CSRF：只用 Flask-WTF 一套。token 不設時效，否則派對進行一小時後所有送出都會失敗。
     WTF_CSRF_TIME_LIMIT = None
