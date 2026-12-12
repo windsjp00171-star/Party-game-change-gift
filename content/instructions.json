@@ -72,7 +72,7 @@
     },
     "player": {
       "title": "這句是誰寫的？",
-      "detail": "原題：{question}。選一個人，猜中 +100"
+      "detail": "選一個人，猜中 +100"
     }
   },
   "guess_who.revealing": {

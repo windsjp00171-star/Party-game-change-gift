@@ -32,7 +32,43 @@
     return el;
   }
 
+  // 燈串進度條：整晚每個階段一顆燈泡，玩到哪裡亮到哪裡
+  function renderStageTrack(state) {
+    const track = document.getElementById("stage-track");
+    if (!track || !state.phases) return;
+    track.replaceChildren();
+    state.phases.forEach(function (ph, i) {
+      const li = document.createElement("li");
+      li.className = "stage-step" + (i < state.phase_index ? " done" : "") + (i === state.phase_index ? " current" : "");
+      const bulb = document.createElement("span");
+      bulb.className = "stage-bulb b" + (i % 4);
+      const label = document.createElement("span");
+      label.className = "stage-label";
+      label.textContent = ph.short;
+      li.append(bulb, label);
+      if (i === state.phase_index) li.setAttribute("aria-current", "step");
+      track.appendChild(li);
+    });
+  }
+
+  // 入場等待畫面：已入場朋友的頭像
+  function renderFriends(state) {
+    const box = document.getElementById("friends");
+    if (!box) return;
+    box.replaceChildren();
+    state.players.filter(function (p) { return p.ready; }).forEach(function (p) {
+      const f = document.createElement("span");
+      f.className = "friend";
+      const name = document.createElement("span");
+      name.textContent = p.nickname;
+      f.append(avatarImg(p.avatar), name);
+      box.appendChild(f);
+    });
+  }
+
   function renderBasics(state) {
+    renderStageTrack(state);
+    renderFriends(state);
     setText("phase", state.phase_label);
     setText(
       "phase-progress",

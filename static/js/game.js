@@ -122,7 +122,11 @@
     }
 
     if (game.step === "asking") {
-      if (me.is_author) status.append(el("p", "g-big", "這題是你的，保持撲克臉！"));
+      if (me.is_author) {
+        const card = el("div", "poker-card");
+        card.append(el("p", "poker-title", "🤫 噓——"), el("p", "poker-text", "看著大家猜就好，別笑場！"));
+        status.append(card);
+      }
       else if (me.my_choice) status.append(el("p", "g-big", "你選了 " + nameOf(state, me.my_choice)), el("p", "muted", "等揭曉⋯"));
     }
     if (game.step === "revealing") {

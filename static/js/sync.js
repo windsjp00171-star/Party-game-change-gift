@@ -6,11 +6,11 @@
   const POLL_MS = 10000;
   const RT_LABEL = {
     SUBSCRIBED: "即時連線中",
-    CONNECTING: "連線中",
-    CHANNEL_ERROR: "即時連線中斷，重連中",
-    TIMED_OUT: "即時連線逾時，重連中",
-    CLOSED: "即時連線已關閉，重連中",
-    UNAVAILABLE: "未設定即時連線，只靠輪詢",
+    CONNECTING: "連線中⋯",
+    CHANNEL_ERROR: "重新連線中⋯",
+    TIMED_OUT: "重新連線中⋯",
+    CLOSED: "重新連線中⋯",
+    UNAVAILABLE: "輪詢模式",
   };
 
   function startSync(code, opts) {
@@ -24,13 +24,17 @@
     let lastError = null;
     let unsubscribe = null;
 
+    // 角落的小圓點：綠＝即時連線、黃＝重連或輪詢、紅＝連不上伺服器。細節放在 title（長按／滑過可看）。
     function render() {
       if (!statusEl) return;
-      const parts = [RT_LABEL[rtStatus] || rtStatus];
-      if (known >= 0) parts.push("版本 " + known);
-      if (lastSync) parts.push("最後同步 " + lastSync.toLocaleTimeString());
-      if (lastError) parts.push("⚠ " + lastError);
-      statusEl.textContent = parts.join(" · ");
+      const state = lastError ? "bad" : (rtStatus === "SUBSCRIBED" ? "ok" : "warn");
+      statusEl.dataset.state = state;
+      statusEl.textContent = lastError ? "連不上伺服器，重試中⋯" : (RT_LABEL[rtStatus] || rtStatus);
+      const detail = [RT_LABEL[rtStatus] || rtStatus];
+      if (known >= 0) detail.push("版本 " + known);
+      if (lastSync) detail.push("最後同步 " + lastSync.toLocaleTimeString());
+      if (lastError) detail.push(lastError);
+      statusEl.title = detail.join(" · ");
     }
 
     async function refresh() {

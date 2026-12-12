@@ -2,7 +2,12 @@
 {% block title %}加入派對 · {{ code }}{% endblock %}
 {% block content %}
 <main class="wrap" data-code="{{ code }}">
-  <p class="label">房號 <strong>{{ code }}</strong></p>
+  <header class="join-hero">
+    <div class="sticker-row" aria-hidden="true">
+      {% for k in ["star", "gift", "snowman", "reindeer", "cocoa"] %}<img src="{{ url_for('static', filename='img/avatars/' ~ k ~ '.svg') }}" alt="" class="hero-sticker s{{ loop.index }}">{% endfor %}
+    </div>
+    <div class="room-tag"><span class="room-tag-label">房號</span><strong>{{ code }}</strong></div>
+  </header>
 
   <section id="step-nickname" class="step" hidden>
     <h1>加入派對</h1>

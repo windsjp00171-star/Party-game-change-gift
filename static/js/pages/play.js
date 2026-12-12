@@ -156,7 +156,7 @@
       gameView.hidden = !inGame;
       boardView.hidden = !inBoard;
       if (state.step === "rules") { gameView.hidden = true; battleView.hidden = true; }
-      document.getElementById("phase-block").hidden = inGame || inBattle || inAwards || inRules;
+      document.getElementById("phase-block").hidden = inGame || inBattle || inAwards || inRules || state.phase === "lobby";
       if (inGame && me) PartyGame.renderPlayer(state, gameView, submitChoice);
       if (inBoard) {
         PartyView.setText("my-rank", me && me.rank ? String(me.rank) : "-");

@@ -113,7 +113,8 @@
   const muteBtn = document.getElementById("mute");
   function renderMute() {
     if (!current) return;
-    muteBtn.textContent = current.muted ? "🔇 大螢幕音效：關" : "🔊 大螢幕音效：開";
+    muteBtn.textContent = current.muted ? "🔇 音效關" : "🔊 音效開";
+    muteBtn.setAttribute("aria-pressed", current.muted ? "true" : "false");
   }
   muteBtn.addEventListener("click", async function () {
     if (!current) return;
@@ -133,7 +134,7 @@
   const themeBtn = document.getElementById("theme");
   function applyTheme(light) {
     document.body.classList.toggle("light", light);
-    themeBtn.textContent = light ? "🌙 深色模式" : "☀️ 亮色模式";
+    themeBtn.textContent = light ? "🌙 深色" : "☀️ 亮色";
   }
   applyTheme(PR.storage.get(themeKey) === "light");
   themeBtn.addEventListener("click", function () {
