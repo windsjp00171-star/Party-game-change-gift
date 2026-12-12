@@ -1,29 +1,49 @@
 {% extends "base.html" %}
+{% block body_class %}home{% endblock %}
 {% block content %}
 <main class="wrap">
-  <h1>派對房</h1>
-  <section class="card">
-    <h2>我是主持人</h2>
-    <p class="muted">用你的手機開房，這支手機就是主持控制台。</p>
-    <fieldset class="choices">
-      <legend>交換禮物玩法</legend>
-      <label class="choice"><input type="radio" name="gift_mode" value="classic" checked>
-        <span><strong>一般版</strong><br><small>每人帶 1 份禮物</small></span></label>
-      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_rounds">
-        <span><strong>天堂地獄（分輪）</strong><br><small>每人帶 1 好 1 爛，先搶天堂、再推地獄</small></span></label>
-      <label class="choice"><input type="radio" name="gift_mode" value="heaven_hell_mixed">
-        <span><strong>天堂地獄（混池）</strong><br><small>每人帶 1 好 1 爛，混在一起，拆開才知道</small></span></label>
-    </fieldset>
-    <button id="create-room" class="btn big" type="button">開新派對</button>
-  </section>
-  <section class="card">
+  <header class="hero">
+    <div class="hero-stickers" aria-hidden="true">
+      {% for k in ["tree", "gift", "star", "reindeer", "bell"] %}<img src="{{ url_for('static', filename='img/avatars/' ~ k ~ '.svg') }}" alt="" class="hero-sticker h{{ loop.index }}">{% endfor %}
+    </div>
+    <p class="hero-kicker">Merry Christmas</p>
+    <h1 class="hero-title">派對房</h1>
+    <p class="hero-sub">交換禮物 ✕ 破冰遊戲<br>大螢幕＋每個人的手機，掃 QR 就能玩</p>
+  </header>
+
+  <section class="invite invite-join">
     <h2>我要加入</h2>
-    <form id="join-form" class="row">
+    <form id="join-form" class="join-form">
       <label for="room-code" class="sr-only">房號</label>
-      <input id="room-code" name="code" inputmode="text" autocomplete="off" autocapitalize="characters"
+      <input id="room-code" name="code" class="code-input" inputmode="text" autocomplete="off" autocapitalize="characters"
              maxlength="6" placeholder="輸入 6 碼房號" required>
       <button class="btn" type="submit">加入</button>
     </form>
+    <p class="muted small">或直接掃大螢幕上的 QR code</p>
+  </section>
+
+  <section class="invite invite-host">
+    <h2>我是主持人</h2>
+    <p class="muted">用你的手機開房，這支手機就是主持控制台。</p>
+    <fieldset class="mode-tiles">
+      <legend>交換禮物玩法</legend>
+      <label class="mode-tile">
+        <input type="radio" name="gift_mode" value="classic" checked>
+        <span class="mode-art"><span class="mini-tag kraft">1</span></span>
+        <span class="mode-text"><strong>一般版</strong><small>每人帶 1 份禮物</small></span>
+      </label>
+      <label class="mode-tile">
+        <input type="radio" name="gift_mode" value="heaven_hell_rounds">
+        <span class="mode-art"><span class="mini-tag gold">天</span><span class="mini-tag black">地</span></span>
+        <span class="mode-text"><strong>天堂地獄（分輪）</strong><small>1 好 1 爛，先搶天堂、再推地獄</small></span>
+      </label>
+      <label class="mode-tile">
+        <input type="radio" name="gift_mode" value="heaven_hell_mixed">
+        <span class="mode-art"><span class="mini-tag kraft">?</span><span class="mini-tag kraft">?</span></span>
+        <span class="mode-text"><strong>天堂地獄（混池）</strong><small>好壞混在一起，拆開才知道</small></span>
+      </label>
+    </fieldset>
+    <button id="create-room" class="btn big" type="button">開新派對</button>
   </section>
   <p id="msg" class="error" role="alert"></p>
 </main>

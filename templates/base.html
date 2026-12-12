@@ -18,7 +18,12 @@
 <body class="{% block body_class %}{% endblock %}">
   {# 背景：暖色光暈（全部頁面）；燈串與飄雪只在大螢幕 #}
   <div class="bg-glow" aria-hidden="true"></div>
-  {% block decor %}{% endblock %}
+  {% block decor %}
+  <div class="mini-garland" aria-hidden="true">
+    <svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M-10 6 Q 50 34 100 12 T 200 12 T 300 12 T 410 12" fill="none" stroke="#0E2A1F" stroke-width="3"/></svg>
+    {% for i in range(8) %}<span class="bulb b{{ i % 4 }}" style="--x: {{ 4 + i * 12.5 }}%; --d: {{ (i * 0.41) % 2 }}s"></span>{% endfor %}
+  </div>
+  {% endblock %}
   {% block content %}{% endblock %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>

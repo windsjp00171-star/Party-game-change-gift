@@ -4,23 +4,28 @@
 <main class="wrap" data-code="{{ code }}">
   <p id="no-host" class="error" hidden>這台裝置沒有主持人權限。請用開房的那支手機打開控制台。</p>
   <div id="host-ui" hidden>
-  <section id="instruction" class="instruction" aria-live="polite" hidden>
-    <div class="instr-text">
-      <p id="instr-title" class="instr-title"></p>
-      <p id="instr-detail" class="instr-detail"></p>
-    </div>
-    <p id="countdown" class="countdown" hidden></p>
-  </section>
-    <a class="btn ghost" href="/join/{{ code }}">我也要玩</a>
-    <a class="btn ghost" href="/host/{{ code }}/setup">✏️ 自訂題目</a>
-    <div class="host-toggles">
-      <button id="mute" class="btn ghost-inline small-btn" type="button">🔊 大螢幕音效：開</button>
-      <button id="theme" class="btn ghost-inline small-btn" type="button">☀️ 亮色模式</button>
-    </div>
-    <p class="label">房號 <strong>{{ code }}</strong> · <span id="gift-mode"></span></p>
-    <p class="label">目前階段</p>
-    <p id="phase" class="phase-lg">讀取中⋯</p>
-    <p id="phase-progress" class="muted"></p>
+    <header class="host-bar">
+      <div class="room-tag"><span class="room-tag-label">房號</span><strong>{{ code }}</strong></div>
+      <div class="host-bar-info">
+        <span class="host-role">主持人</span>
+        <span id="gift-mode" class="mode-chip"></span>
+      </div>
+    </header>
+    <nav class="host-tools" aria-label="主持工具">
+      <a class="tool" href="/host/{{ code }}/setup">✏️ 題目</a>
+      <a class="tool" href="/join/{{ code }}">🙋 我也要玩</a>
+      <button id="mute" class="tool" type="button">🔊 音效開</button>
+      <button id="theme" class="tool" type="button">☀️ 亮色</button>
+    </nav>
+    <ol id="stage-track" class="stage-track" aria-label="今晚的流程"></ol>
+    <section id="instruction" class="instruction" aria-live="polite" hidden>
+      <div class="instr-text">
+        <p id="instr-title" class="instr-title"></p>
+        <p id="instr-detail" class="instr-detail"></p>
+      </div>
+      <p id="countdown" class="countdown" hidden></p>
+    </section>
+    <p id="phase" class="stage-title" hidden>讀取中⋯</p>
     <section id="host-rules" hidden></section>
     <div id="host-game" class="card" hidden>
       <p id="host-prompt" class="host-prompt"></p>

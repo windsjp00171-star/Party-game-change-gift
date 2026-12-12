@@ -50,6 +50,7 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "phase_label": playbook.PHASE_LABELS[room["phase"]],
         "phase_index": idx,
         "phase_count": len(seq),
+        "phases": [{"key": k, "short": playbook.PHASE_SHORT[k]} for k in seq],
         "next_phase_label": playbook.PHASE_LABELS[next_phase] if next_phase else None,
         "host_action": host_action,
         "host_action_ready": host_ready,

@@ -17,6 +17,19 @@ PHASE_LABELS = {
 }
 
 
+# 燈串進度條上的簡稱（手機寬度放得下）
+PHASE_SHORT = {
+    "lobby": "入場",
+    "guess_who": "猜猜",
+    "most_likely": "最可能",
+    "leaderboard": "排行",
+    "deal_cards": "發卡",
+    "gift_battle": "交換",
+    "awards": "頒獎",
+    "ended": "結束",
+}
+
+
 @lru_cache
 def load(key: str) -> dict:
     path = PLAYBOOK_DIR / f"{key}.json"
