@@ -116,12 +116,21 @@
       once("deal", function () { FX.celebrate(); FX.buzz(60); });
     }
     if (me.awards && me.awards.won) once("a" + s.step_no, function () { FX.celebrate(); FX.buzz([60, 60, 120]); });
-    if (me.battle && me.battle.is_actor && s.battle && s.battle.step === "picking") {
-      once("turn" + s.step_no, function () { FX.buzz([80, 60, 80]); });
-    }
+    // 只要變成「輪到你」就震一下（每個步驟一次）
+    if (me.status && me.status.kind === "act") once("act" + s.step_no, function () { FX.buzz([80, 60, 80]); });
+  }
+
+  // 等大家作答／投票時，有人送出就重拿狀態，讓「還在等誰」即時更新（錯開時間避免大家同時打）
+  let progressPending = false;
+  function onProgress() {
+    const st = lastState && lastState.me && lastState.me.status;
+    if (!st || !st.progress || progressPending) return;
+    progressPending = true;
+    window.setTimeout(function () { progressPending = false; sync.refresh(); }, 400 + Math.random() * 1200);
   }
 
   sync = startSync(code, {
+    onProgress: onProgress,
     headers: function () { return { "X-Player-Token": token }; },
     onState: function (state) {
       const me = state.me;
@@ -132,6 +141,7 @@
       }
       PartyView.renderBasics(state);
       PartyView.renderInstruction(me ? me.instruction : null, state);
+      PartyView.renderStatus(document.getElementById("my-status"), me ? me.status : null);
       if (me) {
         PartyView.setText("me", me.nickname);
         document.getElementById("me-avatar").replaceChildren(PartyView.avatarImg(me.avatar, "me"));

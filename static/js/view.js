@@ -66,6 +66,68 @@
     });
   }
 
+  // 狀態列：輪到你（act）／等待中（wait）／完成（done），等待時列出還沒完成的人
+  const STATUS_ICON = { act: "👉", wait: "⏳", done: "✅" };
+  function renderStatus(el, status) {
+    if (!el) return;
+    el.hidden = !status;
+    if (!status) return;
+    const key = status.kind + "|" + status.text + "|" + JSON.stringify(status.progress || null) + "|" +
+      (status.waiting_for || []).map(function (p) { return p.id; }).join(",");
+    if (el.dataset.key === key) return;
+    const fresh = el.dataset.kind !== status.kind;
+    el.dataset.key = key;
+    el.dataset.kind = status.kind;
+    el.replaceChildren();
+    const icon = document.createElement("span");
+    icon.className = "status-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = STATUS_ICON[status.kind] || "";
+    const body = document.createElement("div");
+    body.className = "status-body";
+    const text = document.createElement("p");
+    text.className = "status-text";
+    text.textContent = status.text;
+    body.appendChild(text);
+    const who = status.waiting_for || [];
+    let faces = null;
+    if (who.length) {
+      faces = document.createElement("span");
+      faces.className = "status-faces";
+      who.forEach(function (p) {
+        const img = avatarImg(p.avatar, "tiny");
+        img.alt = p.nickname;
+        img.title = p.nickname;
+        faces.appendChild(img);
+      });
+    }
+    if (faces && !status.progress) {
+      // 只等某一位（例如輪到誰選禮物）：頭像放在文字前面同一行
+      const line = document.createElement("div");
+      line.className = "status-line";
+      body.replaceChildren(line);
+      line.append(faces, text);
+    } else if (status.progress) {
+      const meta = document.createElement("div");
+      meta.className = "status-meta";
+      if (faces) meta.appendChild(faces);
+      if (status.progress.total) {
+        const bar = document.createElement("span");
+        bar.className = "status-progress";
+        const fill = document.createElement("span");
+        fill.style.width = Math.round(100 * status.progress.done / status.progress.total) + "%";
+        bar.appendChild(fill);
+        const n = document.createElement("span");
+        n.className = "status-count";
+        n.textContent = status.progress.done + " / " + status.progress.total;
+        meta.append(bar, n);
+      }
+      body.appendChild(meta);
+    }
+    el.append(icon, body);
+    if (fresh && window.FX && FX.pop) FX.pop(el);
+  }
+
   function renderBasics(state) {
     renderStageTrack(state);
     renderFriends(state);
@@ -140,6 +202,6 @@
   window.PartyView = {
     renderInstruction: renderInstruction,
     AVATARS: AVATARS, AVATAR_LABELS: AVATAR_LABELS, PEN_COLORS: PEN_COLORS,
-    setText: setText, avatarImg: avatarImg, withAvatar: withAvatar, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
+    setText: setText, avatarImg: avatarImg, renderStatus: renderStatus, withAvatar: withAvatar, renderBasics: renderBasics, renderGiftTags: renderGiftTags,
   };
 })();

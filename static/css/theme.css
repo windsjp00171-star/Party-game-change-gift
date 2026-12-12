@@ -442,3 +442,56 @@ body.light .bg-glow { background: var(--bg); }
   content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 24px; margin-left: -48px;
   background: rgba(255, 143, 171, 0.8); transform: rotate(-3deg); border-radius: 2px;
 }
+
+/* ---------- 狀態列：輪到你／等待中／完成（黏在畫面最上方） ---------- */
+.status-bar {
+  position: sticky; top: 8px; z-index: 20; display: flex; align-items: center; gap: 12px;
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 14px 18px 16px 12px;
+  background-color: rgba(14, 42, 31, 0.92); border: 2px solid rgba(255, 248, 231, 0.18); color: var(--fg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.status-bar[hidden] { display: none; }
+.status-icon { flex: none; font-size: 26px; line-height: 1; }
+.status-body { flex: 1; min-width: 0; }
+.status-text { margin: 0; font-family: var(--font-title); font-size: 19px; line-height: 1.35; }
+.status-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.status-faces { display: inline-flex; }
+.status-faces .avatar-img.tiny {
+  width: 28px; height: 28px; margin-right: -8px; border-radius: 50%; background: var(--fg);
+  border: 2px solid rgba(14, 42, 31, 0.92);
+}
+.status-faces + .status-progress { margin-left: 12px; }
+.status-progress {
+  flex: 1; min-width: 60px; height: 8px; border-radius: 8px; background: rgba(255, 248, 231, 0.18); overflow: hidden;
+}
+.status-progress > span {
+  display: block; height: 100%; border-radius: 8px; background: var(--gold); transition: width 0.5s var(--spring);
+}
+.status-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* 輪到你：聖誕紅、手寫標籤感、會呼吸 */
+.status-bar[data-kind="act"] {
+  background-color: var(--accent); border-color: var(--gold); transform: rotate(-0.6deg);
+  animation: status-breathe 1.6s ease-in-out infinite;
+}
+.status-bar[data-kind="act"] .status-icon { animation: status-poke 0.9s var(--spring) infinite alternate; }
+.status-bar[data-kind="act"] .status-text { font-size: 21px; font-weight: 800; }
+/* 等待中：沙漏慢慢轉 */
+.status-bar[data-kind="wait"] .status-icon { animation: status-flip 2.4s ease-in-out infinite; }
+.status-bar[data-kind="wait"] .status-text { color: var(--fg); }
+/* 完成 */
+.status-bar[data-kind="done"] { background-color: #2D6A4F; border-color: #6EE7A8; }
+
+@keyframes status-breathe {
+  0%, 100% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(242, 193, 78, 0.55); }
+  50% { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 0 8px rgba(242, 193, 78, 0); }
+}
+@keyframes status-poke { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes status-flip { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
+
+.screen .status-bar { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .status-bar, .status-bar .status-icon { animation: none !important; }
+}
+.status-line { display: flex; align-items: center; gap: 14px; }
+.status-line .status-faces .avatar-img.tiny { width: 34px; height: 34px; }
