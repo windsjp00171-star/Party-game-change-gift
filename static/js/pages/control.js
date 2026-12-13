@@ -48,6 +48,7 @@
     current = state;
     PartyView.renderBasics(state);
     PartyView.renderInstruction(state.instructions.host, state);
+    PartyView.renderStatus(document.getElementById("my-status"), state.host_status);
     renderHostGame(state);
     // 規則說明時，主持人手機上有同一份規則可以照著念
     PartyRules.update(state.rules);
@@ -85,6 +86,10 @@
       const p = await PR.request("GET", "/api/rooms/" + code + "/progress");
       if (p.step_no !== current.step_no) { sync.refresh(); return; }
       PartyView.setText("host-progress", "已作答 " + p.answered + " / " + p.total);
+      if (current.host_status && current.host_status.progress) {
+        current.host_status = Object.assign({}, current.host_status, { progress: { done: p.answered, total: p.total } });
+        PartyView.renderStatus(document.getElementById("my-status"), current.host_status);
+      }
     } catch (e) { /* 下次再試 */ }
   }
 
