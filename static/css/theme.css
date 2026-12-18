@@ -495,3 +495,4 @@ body.light .bg-glow { background: var(--bg); }
 }
 .status-line { display: flex; align-items: center; gap: 14px; }
 .status-line .status-faces .avatar-img.tiny { width: 34px; height: 34px; }
+.home-link { display: block; text-align: center; text-decoration: none; margin-top: 14px; }

@@ -23,6 +23,9 @@
     if (!current) return;
     advanceBtn.disabled = busy || !current.host_action || !current.host_action_ready;
     advanceBtn.textContent = current.host_action || "派對已結束";
+    // 派對結束：收起主按鈕，改給「回首頁」
+    advanceBtn.hidden = !current.host_action;
+    document.getElementById("go-home").hidden = !!current.host_action;
     extendBtn.hidden = !current.deadline;
     extendBtn.disabled = busy;
   }
