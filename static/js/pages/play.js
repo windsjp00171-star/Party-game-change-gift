@@ -148,6 +148,7 @@
         PartyView.renderGiftTags(document.getElementById("gift-tags"), me.gifts);
       }
       document.getElementById("lobby-view").hidden = state.phase !== "lobby";
+      document.getElementById("go-home").hidden = state.phase !== "ended";
       phoneMoments(lastState, state);
       lastState = state;
       PartyRules.update(state.rules);
