@@ -1,0 +1,13 @@
+{# 首頁與玩法說明頁的搜尋／AI 引用資訊。參數：page_title、page_desc、page_path；ld 由 routes/pages.py 組好 #}
+<meta name="description" content="{{ page_desc }}">
+<link rel="canonical" href="{{ site_url }}{{ page_path }}">
+<link rel="alternate" type="text/markdown" href="{{ site_url }}/llms.txt" title="派對房網站摘要（給 AI 助理）">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="派對房 PartyRoom">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_desc }}">
+<meta property="og:url" content="{{ site_url }}{{ page_path }}">
+<meta name="twitter:card" content="summary">
+{% for block in ld %}<script type="application/ld+json">{{ block | tojson }}</script>
+{% endfor %}
