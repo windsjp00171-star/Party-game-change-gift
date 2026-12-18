@@ -41,6 +41,10 @@
     "player": {
       "title": "把號碼寫在禮物吊牌上",
       "detail": "寫好後把禮物放到禮物區，等主持人開始"
+    },
+    "say": {
+      "title": "",
+      "detail": "大家拿出手機，掃大螢幕上的 QR code！選頭像、簽個名、回答 3 個小問題——寫得越真越好玩～"
     }
   },
   "guess_who.rules": {
@@ -55,6 +59,10 @@
     "player": {
       "title": "先看規則：{rules_title}",
       "detail": "主持人說明完就開始"
+    },
+    "say": {
+      "title": "",
+      "detail": "第一關：猜猜這是誰！剛剛大家偷偷寫的答案會一題一題跳出來，猜是誰寫的，猜中加 100 分。被寫到的人要撐住撲克臉喔！"
     }
   },
   "guess_who.asking": {
@@ -73,6 +81,10 @@
     "player": {
       "title": "這句是誰寫的？",
       "detail": "選一個人，猜中 +100"
+    },
+    "say": {
+      "title": "",
+      "detail": "這句是誰寫的？看一下彼此的表情⋯⋯好像有人在憋笑喔！"
     }
   },
   "guess_who.revealing": {
@@ -91,6 +103,10 @@
     "player": {
       "title": "答案揭曉！是 {answer}",
       "detail": "看看你猜中了沒"
+    },
+    "say": {
+      "title": "",
+      "detail": "答案揭曉——是 {answer}！猜中的人拍拍手～"
     }
   },
   "guess_who.empty": {
@@ -105,6 +121,10 @@
     "player": {
       "title": "猜猜這是誰",
       "detail": "人數不夠，這個遊戲先跳過"
+    },
+    "say": {
+      "title": "",
+      "detail": "人數不夠，這關先跳過！"
     }
   },
   "most_likely.rules": {
@@ -119,6 +139,10 @@
     "player": {
       "title": "先看規則：{rules_title}",
       "detail": "主持人說明完就開始"
+    },
+    "say": {
+      "title": "",
+      "detail": "第二關：誰最可能！每題選一個你覺得最像的人，票最多的就是本題代表。投你心中那個人，不用客氣！"
     }
   },
   "most_likely.asking": {
@@ -133,6 +157,10 @@
     "player": {
       "title": "{question}",
       "detail": "投一個人（可以投自己）。投中最後得主 +50"
+    },
+    "say": {
+      "title": "",
+      "detail": "「{question}」大家心裡應該已經有人選了吧？"
     }
   },
   "most_likely.revealing": {
@@ -147,6 +175,10 @@
     "player": {
       "title": "得票最高：{winners}！",
       "detail": "看看你投中了沒"
+    },
+    "say": {
+      "title": "",
+      "detail": "全場公認——{winners}！要不要出來解釋一下？"
     }
   },
   "most_likely.empty": {
@@ -161,6 +193,10 @@
     "player": {
       "title": "誰最可能",
       "detail": "人數不夠，這個遊戲先跳過"
+    },
+    "say": {
+      "title": "",
+      "detail": "人數不夠，這關先跳過！"
     }
   },
   "leaderboard": {
@@ -175,6 +211,10 @@
     "player": {
       "title": "排行榜",
       "detail": "看看你現在第幾名"
+    },
+    "say": {
+      "title": "",
+      "detail": "來看一下目前排名！前面的先別得意，後面還有得拚～"
     }
   },
   "deal_cards": {
@@ -189,6 +229,10 @@
     "player": {
       "title": "你拿到的道具卡",
       "detail": "交換禮物時，出卡時間一到就能用"
+    },
+    "say": {
+      "title": "",
+      "detail": "每個人手機上都拿到道具卡了！先偷看自己的卡，不要給別人看，等一下搶禮物會用到。"
     }
   },
   "gift_battle.rules": {
@@ -203,6 +247,10 @@
     "player": {
       "title": "先看規則：{rules_title}",
       "detail": "主持人說明完就開始"
+    },
+    "say": {
+      "title": "",
+      "detail": "重頭戲來了：交換禮物大戰！輪到的人選一個號碼、當場拆開，接著大家可以出道具卡來搶。"
     }
   },
   "gift_battle.picking": {
@@ -221,6 +269,10 @@
     "player": {
       "title": "{actor} 正在選禮物",
       "detail": "等他拆開，準備好你的道具卡"
+    },
+    "say": {
+      "title": "",
+      "detail": "輪到 {actor}！來，選一個號碼～"
     }
   },
   "gift_battle.opening": {
@@ -239,6 +291,10 @@
     "player": {
       "title": "{actor} 拿了 {gift} 號",
       "detail": "看他拆出什麼，準備好你的道具卡"
+    },
+    "say": {
+      "title": "",
+      "detail": "{actor} 拿到 {gift} 號，當眾拆開！大家靠近一點看～"
     }
   },
   "gift_battle.card_window": {
@@ -257,6 +313,10 @@
     "player": {
       "title": "出卡時間！",
       "detail": "想要 {gift} 號就出搶奪卡，或用交換卡搗蛋"
+    },
+    "say": {
+      "title": "",
+      "detail": "想要的人快出卡！最快的那張生效！"
     }
   },
   "gift_battle.resolving": {
@@ -271,6 +331,10 @@
     "player": {
       "title": "{result}",
       "detail": "照大螢幕交換禮物，看看你手上現在是幾號"
+    },
+    "say": {
+      "title": "",
+      "detail": "照大螢幕把禮物換過去～被搶的人不要哭！"
     }
   },
   "gift_battle.last_chance": {
@@ -285,6 +349,10 @@
     "player": {
       "title": "最後機會！",
       "detail": "手上還有卡就趁現在出"
+    },
+    "say": {
+      "title": "",
+      "detail": "最後機會！想搶的現在不出手就沒了！"
     }
   },
   "gift_battle.done": {
@@ -299,6 +367,10 @@
     "player": {
       "title": "交換結束！",
       "detail": "看看你最後拿到幾號"
+    },
+    "say": {
+      "title": "",
+      "detail": "交換結束！大家抱好自己的禮物～"
     }
   },
   "gift_battle.empty": {
@@ -313,6 +385,10 @@
     "player": {
       "title": "交換禮物大戰",
       "detail": "沒有禮物可以交換"
+    },
+    "say": {
+      "title": "",
+      "detail": "沒有禮物可以換，這關先跳過！"
     }
   },
   "awards.award": {
@@ -327,6 +403,10 @@
     "player": {
       "title": "{award_title}：{award_winners}！",
       "detail": "{award_detail}"
+    },
+    "say": {
+      "title": "",
+      "detail": "恭喜 {award_winners} 拿下「{award_title}」！掌聲鼓勵～"
     }
   },
   "awards.voting": {
@@ -341,6 +421,10 @@
     "player": {
       "title": "哪一份禮物最棒？",
       "detail": "投一個號碼，揭曉時才知道是誰送的"
+    },
+    "say": {
+      "title": "",
+      "detail": "來投票：今晚最棒的禮物是哪一份？手機上選一個！"
     }
   },
   "awards.vote_result": {
@@ -355,6 +439,10 @@
     "player": {
       "title": "最佳送禮人：{award_winners}！",
       "detail": "{award_detail}"
+    },
+    "say": {
+      "title": "",
+      "detail": "最佳送禮人是——{award_winners}！也太會挑了吧！"
     }
   },
   "awards.card": {
@@ -369,6 +457,10 @@
     "player": {
       "title": "謝謝你來！",
       "detail": "這是今晚大家一起簽的聖誕卡，可以下載留念"
+    },
+    "say": {
+      "title": "",
+      "detail": "最後，這是今晚所有人的簽名卡！記得下載留念，聖誕快樂！"
     }
   },
   "ended": {
@@ -383,6 +475,11 @@
     "player": {
       "title": "謝謝你來！",
       "detail": "聖誕快樂，明年見"
+    },
+    "say": {
+      "title": "",
+      "detail": "謝謝大家今天來，聖誕快樂、新年快樂！"
     }
-  }
+  },
+  "_note_say": "say：主持人可以直接念的台詞，顯示在主持控制台（大螢幕、玩家看不到）。"
 }

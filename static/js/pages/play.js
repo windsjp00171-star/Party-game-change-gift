@@ -108,6 +108,7 @@
   function phoneMoments(prev, s) {
     const me = s.me;
     if (!prev || !me) return;
+    if (s.phase_intro && s.phase !== prev.phase) FX.phaseIntro(s.phase_intro, 2200);
     const once = function (key, fn) { if (!celebrated[key]) { celebrated[key] = true; fn(); } };
     if (me.game && me.game.correct && s.game && s.game.step === "revealing") {
       once("q" + s.step_no, function () { FX.celebrate(); FX.buzz(60); });

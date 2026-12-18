@@ -76,7 +76,8 @@ def build_state(room: dict, player: dict | None = None) -> dict:
         "game": game,
         "battle": battle,
         "awards": award_view,
-        "instructions": {"screen": instr["screen"], "host": instr["host"]},
+        "instructions": {"screen": instr["screen"], "host": instr["host"], "host_say": instr["host_say"]},
+        "phase_intro": playbook.intro(room["script"], room["phase"]),
         "host_status": status.host_status(room, players, host_action, host_ready, game, award_view),
         "me": me,
     }

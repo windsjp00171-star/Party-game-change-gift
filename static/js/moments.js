@@ -143,6 +143,7 @@
           document.querySelectorAll("#board .board-score").forEach(function (el) { FX.countUp(el, parseInt(el.textContent, 10) || 0, 1400); });
         }
         if (s.phase === "ended" && prev.phase !== "ended") { FX.rain(4000); SOUND.play("fanfare"); }
+        if (s.phase_intro && s.phase !== prev.phase) { FX.phaseIntro(s.phase_intro, 3400); SOUND.play("whoosh"); }
         quiz(prev, s);
         battle(prev, s);
         awards(prev, s);

@@ -30,6 +30,24 @@ PHASE_SHORT = {
 }
 
 
+# 換到新遊戲時，大螢幕與手機上的開場卡
+PHASE_INTRO = {
+    "guess_who": {"icon": "🕵️", "tagline": "這句話是誰寫的？猜中 +100"},
+    "most_likely": {"icon": "👉", "tagline": "全場投票，誰最像？"},
+    "deal_cards": {"icon": "🃏", "tagline": "每人一張道具卡，先別給別人看"},
+    "gift_battle": {"icon": "🎁", "tagline": "拆禮物、出卡、搶禮物！"},
+    "awards": {"icon": "🏆", "tagline": "今晚的得獎者是⋯⋯"},
+}
+
+
+def intro(key: str, phase: str) -> dict | None:
+    """開場卡：第幾關、標題、圖示、一句話。不是遊戲階段（入場、排行榜、結束）就回傳 None。"""
+    if phase not in PHASE_INTRO:
+        return None
+    games = [p for p in phases(key) if p in PHASE_INTRO]
+    return {"no": games.index(phase) + 1, "count": len(games), "title": PHASE_LABELS[phase], **PHASE_INTRO[phase]}
+
+
 @lru_cache
 def load(key: str) -> dict:
     path = PLAYBOOK_DIR / f"{key}.json"

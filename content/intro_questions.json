@@ -1,29 +1,113 @@
 {
-  "_note": "入場匿名三題的題庫（草稿，富毅可自由增刪改）。key 一旦有房間用過就不要改，改 text 沒關係。每位玩家從這裡隨機抽 3 題。",
+  "_note": "入場匿名三題的題庫（富毅可自由增刪改）。題目要生活化、朋友之間猜得到是誰寫的。key 一旦有房間用過就不要改，改 text 沒關係。每位玩家從這裡隨機抽 3 題。「gift_hint」這題每個人都會抽到。",
   "questions": [
-    {"key": "childhood_embarrassing", "text": "我小時候最丟臉的一件事"},
-    {"key": "secret_skill", "text": "我有一個很少人知道的技能"},
-    {"key": "weird_food", "text": "我吃過最奇怪的食物"},
-    {"key": "childhood_belief", "text": "我小時候深信不疑、長大才知道是假的事"},
-    {"key": "worst_gift", "text": "我收過最傻眼的禮物"},
-    {"key": "secret_habit", "text": "我有一個別人不知道的怪習慣"},
-    {"key": "dream_job_kid", "text": "我小時候的夢想職業"},
-    {"key": "guilty_pleasure", "text": "我偷偷很喜歡、但不太敢說的東西"},
-    {"key": "fear", "text": "我很怕、但說出來會被笑的東西"},
-    {"key": "celebrity_encounter", "text": "我遇過最接近名人的一次經驗"},
-    {"key": "lost_item", "text": "我弄丟過最誇張的東西"},
-    {"key": "first_paycheck", "text": "我第一份薪水拿去做了什麼"},
-    {"key": "school_trouble", "text": "我在學校闖過最大的禍"},
-    {"key": "talent_show", "text": "如果要上台表演才藝，我會表演"},
-    {"key": "karaoke_song", "text": "我 KTV 必點的一首歌"},
-    {"key": "hidden_collection", "text": "我收集過（或正在收集）的東西"},
-    {"key": "travel_disaster", "text": "我旅行時遇過最慘的狀況"},
-    {"key": "nickname", "text": "我小時候的綽號"},
-    {"key": "midnight_snack", "text": "我半夜最常偷吃的東西"},
-    {"key": "christmas_memory", "text": "我記憶最深的一個聖誕節"},
-    {"key": "unpopular_opinion", "text": "我有一個不太主流的看法"},
-    {"key": "superpower", "text": "如果能有一種超能力，我想要"},
-    {"key": "past_life", "text": "我覺得我上輩子是"},
-    {"key": "proudest_small_win", "text": "我最近一件很小但很得意的事"}
+    {
+      "key": "gift_hint",
+      "text": "用三個詞形容我帶來的禮物（先別說是什麼！）"
+    },
+    {
+      "key": "drink_order",
+      "text": "我的手搖飲固定點法（例：珍奶半糖少冰）"
+    },
+    {
+      "key": "breakfast",
+      "text": "我早餐店必點的組合"
+    },
+    {
+      "key": "delivery",
+      "text": "我外送最常點的那一家"
+    },
+    {
+      "key": "photo_album",
+      "text": "我手機相簿裡最多的是什麼照片"
+    },
+    {
+      "key": "catchphrase",
+      "text": "我最常講的口頭禪"
+    },
+    {
+      "key": "no_food",
+      "text": "我打死都不吃的食物"
+    },
+    {
+      "key": "regret_buy",
+      "text": "我最近買了最後悔的東西"
+    },
+    {
+      "key": "online_shop",
+      "text": "我網購最常買的東西"
+    },
+    {
+      "key": "day_off",
+      "text": "我放假最常做的一件事"
+    },
+    {
+      "key": "binge",
+      "text": "我熬夜追劇追最晚的是哪一部"
+    },
+    {
+      "key": "scolded",
+      "text": "我最近一次被家人念的原因"
+    },
+    {
+      "key": "mrt_awkward",
+      "text": "我在捷運或公車上遇過最尷尬的事"
+    },
+    {
+      "key": "gave_up",
+      "text": "我衝動報名、後來沒去的課或活動"
+    },
+    {
+      "key": "fear",
+      "text": "我最怕的東西（蟑螂也算）"
+    },
+    {
+      "key": "secret_habit",
+      "text": "我有一個別人不知道的怪習慣"
+    },
+    {
+      "key": "midnight_snack",
+      "text": "我半夜最常偷吃的東西"
+    },
+    {
+      "key": "karaoke_song",
+      "text": "我 KTV 必點的一首歌"
+    },
+    {
+      "key": "nickname",
+      "text": "我小時候的綽號"
+    },
+    {
+      "key": "dream_job_kid",
+      "text": "我小時候的夢想職業"
+    },
+    {
+      "key": "childhood_embarrassing",
+      "text": "我小時候最丟臉的一件事"
+    },
+    {
+      "key": "school_trouble",
+      "text": "我在學校闖過最大的禍"
+    },
+    {
+      "key": "first_paycheck",
+      "text": "我第一份薪水拿去做了什麼"
+    },
+    {
+      "key": "worst_gift",
+      "text": "我收過最傻眼的禮物"
+    },
+    {
+      "key": "lost_item",
+      "text": "我弄丟過最誇張的東西"
+    },
+    {
+      "key": "travel_disaster",
+      "text": "我出去玩遇過最慘的狀況"
+    },
+    {
+      "key": "proudest_small_win",
+      "text": "我最近一件很小但很得意的事"
+    }
   ]
 }

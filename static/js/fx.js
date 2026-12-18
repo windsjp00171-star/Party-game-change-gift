@@ -172,7 +172,45 @@
     if (navigator.vibrate) { try { navigator.vibrate(ms || 40); } catch (e) { /* 不支援 */ } }
   }
 
+  // 換到新遊戲：一張吊牌從上面掉下來、晃兩下再飛走（「第 2 關 · 誰最可能」）
+  function phaseIntro(intro, holdMs) {
+    if (!intro) return;
+    const old = document.querySelector(".fx-intro");
+    if (old) old.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "fx-intro";
+    wrap.setAttribute("aria-hidden", "true");
+    const card = document.createElement("div");
+    card.className = "fx-intro-card";
+    const parts = [
+      ["fx-intro-no", "第 " + intro.no + " 關 / 共 " + intro.count + " 關"],
+      ["fx-intro-icon", intro.icon],
+      ["fx-intro-title", intro.title],
+      ["fx-intro-tag", intro.tagline],
+    ];
+    parts.forEach(function (p) {
+      const el = document.createElement("p");
+      el.className = p[0];
+      el.textContent = p[1];
+      card.appendChild(el);
+    });
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    const hold = (holdMs || 2600) / 1000;
+    const done = function () { wrap.remove(); };
+    wrap.addEventListener("click", done);
+    if (!gsapOk()) { window.setTimeout(done, hold * 1000 + 400); return; }
+    window.gsap.timeline({ onComplete: done })
+      .fromTo(wrap, { opacity: 0 }, { opacity: 1, duration: 0.25 })
+      .fromTo(card, { y: -window.innerHeight * 0.7, rotation: -14 },
+        { y: 0, rotation: 0, duration: 1.1, ease: "elastic.out(1, 0.45)" }, 0)
+      .to(card, { rotation: 2.5, duration: 0.5, yoyo: true, repeat: 1, ease: "sine.inOut" })
+      .to(card, { y: -window.innerHeight * 0.8, rotation: 8, duration: 0.45, ease: "back.in(1.6)" }, "+=" + Math.max(0.2, hold - 1.6))
+      .to(wrap, { opacity: 0, duration: 0.25 }, "-=0.2");
+  }
+
   window.FX = {
+    phaseIntro: phaseIntro,
     reduced: reduced, lowEnd: lowEnd, burst: burst, sideCannons: sideCannons, rain: rain, goldDust: goldDust,
     celebrate: celebrate, pop: pop, shake: shake, sticker: sticker, bubble: bubble, fly: fly, strike: strike,
     crossSwap: crossSwap, spotlight: spotlight, countUp: countUp, buzz: buzz,
