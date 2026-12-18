@@ -51,6 +51,9 @@
     current = state;
     PartyView.renderBasics(state);
     PartyView.renderInstruction(state.instructions.host, state);
+    const say = state.instructions.host_say;
+    document.getElementById("host-say").hidden = !say || !say.detail;
+    PartyView.setText("host-say-text", say ? say.detail : "");
     PartyView.renderStatus(document.getElementById("my-status"), state.host_status);
     renderHostGame(state);
     // 規則說明時，主持人手機上有同一份規則可以照著念

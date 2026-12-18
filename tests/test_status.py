@@ -90,3 +90,28 @@ def test_ended_is_done():
     room = _room_dict("ended", None)
     assert status.player_status(room, [player], player, None, None, None, None, None, None)["kind"] == "done"
     assert status.host_status(room, [player], None, False, None, None)["kind"] == "done"
+
+
+def test_host_lines_and_phase_intro(client, fake):
+    from tests.test_games import _host_next
+    code, host, tokens = _setup(client)
+    st = _state(client, code)
+    assert "QR code" in st["instructions"]["host_say"]["detail"]
+    assert st["phase_intro"] is None  # 入場不是遊戲關卡
+    st = _host_next(client, code, host)["state"]
+    assert st["phase"] == "guess_who"
+    assert st["phase_intro"]["no"] == 1 and st["phase_intro"]["title"] == "猜猜這是誰"
+    assert st["phase_intro"]["count"] == 5
+    assert "猜猜這是誰" in st["instructions"]["host_say"]["detail"]
+
+
+def test_everyone_describes_their_own_gift(client, fake):
+    from engine import lobby
+    code = _room(client)["code"]
+    for n in ("小明", "阿凱", "安安", "小美"):
+        _join(client, code, n)
+    room = fake.tables["rooms"][0]
+    for p in fake.tables["players"]:
+        qs = lobby.questions_for(room, p)
+        assert len(qs) == 3 and qs[0]["key"] == "gift_hint"
+        assert len({q["key"] for q in qs}) == 3

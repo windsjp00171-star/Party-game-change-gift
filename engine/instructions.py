@@ -85,5 +85,6 @@ def build(room: dict, players: list[dict], player: dict | None = None, extra: di
     return {
         "screen": _lookup(phase, step, ["screen"], ctx),
         "host": _lookup(phase, step, ["host"], ctx),
+        "host_say": _lookup(phase, step, ["say"], ctx),
         "me": _lookup(phase, step, player_roles(room, player), ctx) if player else None,
     }

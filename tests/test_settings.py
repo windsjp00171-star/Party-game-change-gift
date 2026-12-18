@@ -23,7 +23,9 @@ def test_only_host_can_view_or_change(client):
 def test_defaults_are_returned(client):
     created = _room(client)
     d = _get(client, created["code"], created["host_token"]).get_json()
-    assert len(d["intro_questions"]) == 24 and len(d["most_likely_questions"]) == 24
+    from engine import settings
+    assert len(d["intro_questions"]) == len(settings.default_intro_questions()) >= 20
+    assert len(d["most_likely_questions"]) == len(settings.default_most_likely()) >= 20
     assert d["params"] == {"guess_who": {"rounds": 8, "seconds": 20}, "most_likely": {"rounds": 6, "seconds": 15}}
     assert d["locks"] == {"intro_questions": False, "guess_who": False, "most_likely": False, "gift_mode": False}
 

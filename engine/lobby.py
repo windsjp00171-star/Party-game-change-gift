@@ -15,6 +15,7 @@ from engine import avatars, playbook
 from engine.rooms import UNIQUE_VIOLATION, RoomError, _bump_version
 
 QUESTIONS_PER_PLAYER = 3
+GIFT_HINT_KEY = "gift_hint"
 ANSWER_MAX = 60
 
 # 簽名筆畫的上限：座標正規化到 0～1，t 是從第一筆開始的毫秒數
@@ -55,7 +56,11 @@ def questions_for(room: dict, player: dict) -> list[dict]:
 
     bank = settings.intro_questions(room)
     seed = int(hashlib.sha256(player["id"].encode()).hexdigest(), 16)
-    return random.Random(seed).sample(bank, min(QUESTIONS_PER_PLAYER, len(bank)))
+    # 「形容自己帶來的禮物」每個人都要答（題庫裡有這題才算；主持人刪掉就不強制）
+    fixed = [q for q in bank if q["key"] == GIFT_HINT_KEY]
+    rest = [q for q in bank if q["key"] != GIFT_HINT_KEY]
+    picked = random.Random(seed).sample(rest, min(QUESTIONS_PER_PLAYER - len(fixed), len(rest)))
+    return fixed + picked
 
 
 def onboarding_step(player: dict) -> str:
