@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set page_title = "派對房玩法說明｜聖誕交換禮物＋破冰遊戲怎麼玩" %}
+{% set page_desc = "派對房完整玩法：主持人開房、大家用手機掃 QR 入場，玩猜猜這是誰、誰最可能，再用道具卡玩交換禮物大戰（含天堂地獄玩法），最後頒獎。附常見問題。" %}
+{% set page_path = "/how-to-play" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}{% include "_seo_head.html" %}{% endblock %}
+{% block body_class %}home guide{% endblock %}
+{% block content %}
+<main class="wrap guide-page">
+  <nav class="guide-nav"><a href="/">← 回派對房首頁</a></nav>
+  <header class="guide-hero">
+    <h1 class="hero-title">派對房怎麼玩</h1>
+    <p class="guide-lead">{{ site_desc }}</p>
+  </header>
+
+  <section class="rules-card guide-section" aria-labelledby="howto">
+    <h2 id="howto" class="rules-title">一場派對的流程</h2>
+    <ol class="rules-steps">
+      {% for name, text in steps %}<li><span><strong>{{ name }}</strong>：{{ text }}</span></li>{% endfor %}
+    </ol>
+  </section>
+
+  <h2 class="guide-h2">每個遊戲的規則</h2>
+  {% for r in rules %}
+  <section class="rules-card guide-section" aria-labelledby="rule-{{ loop.index }}">
+    <h3 id="rule-{{ loop.index }}" class="rules-title">{{ r.title }}</h3>
+    <ol class="rules-steps">{% for s in r.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+    {% if r.scoring %}<ul class="rules-scoring">{% for s in r.scoring %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    {% if r.example %}<p class="rules-example"><strong>例子：</strong>{{ r.example }}</p>{% endif %}
+  </section>
+  {% endfor %}
+
+  <h2 class="guide-h2">常見問題</h2>
+  <section class="rules-card guide-section guide-faq">
+    {% for f in faq %}
+    <details{% if loop.first %} open{% endif %}>
+      <summary>{{ f.q }}</summary>
+      <p>{{ f.a }}</p>
+    </details>
+    {% endfor %}
+  </section>
+
+  <p class="guide-cta"><a class="btn big" href="/">開一場派對</a></p>
+</main>
+{% endblock %}

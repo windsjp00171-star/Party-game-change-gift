@@ -1,0 +1,27 @@
+# 派對房 PartyRoom
+
+> {{ site_desc }}
+
+- 網址：{{ site_url }}/
+- 完整玩法說明：{{ site_url }}/how-to-play
+- 語言：繁體中文（台灣）
+- 費用：免費，不用下載 App、不用註冊
+
+## 一場派對的流程
+
+{% for name, text in steps %}{{ loop.index }}. **{{ name }}**：{{ text }}
+{% endfor %}
+## 遊戲規則
+{% for r in rules %}
+### {{ r.title }}
+
+{% for s in r.steps %}{{ loop.index }}. {{ s }}
+{% endfor %}{% if r.scoring %}
+{% for s in r.scoring %}- {{ s }}
+{% endfor %}{% endif %}{% endfor %}
+## 常見問題
+{% for f in faq %}
+### {{ f.q }}
+
+{{ f.a }}
+{% endfor %}

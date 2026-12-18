@@ -43,6 +43,27 @@ def key_for(room: dict) -> str | None:
     return None
 
 
+GUIDE_ORDER = ("guess_who", "most_likely", "deal_cards", "gift_battle.classic",
+               "gift_battle.heaven_hell_rounds", "gift_battle.hell", "gift_battle.heaven_hell_mixed", "awards")
+
+
+def guide(script: str = "christmas") -> list[dict]:
+    """公開「玩法說明」頁用：所有規則，數字帶入劇本預設值。"""
+    out = []
+    for key in GUIDE_ORDER:
+        phase = key.split(".")[0]
+        rule = build({"phase": phase, "script": script, "settings": {}, "phase_data": {}}, key)
+        if rule:
+            out.append(rule)
+    return out
+
+
+@lru_cache
+def faq() -> tuple[dict, ...]:
+    with (RULES_FILE.parent / "faq.json").open(encoding="utf-8") as f:
+        return tuple(json.load(f)["faq"])
+
+
 def build(room: dict, key: str | None = None) -> dict | None:
     key = key or key_for(room)
     rule = all_rules().get(key) if key else None

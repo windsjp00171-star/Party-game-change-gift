@@ -8,6 +8,9 @@
   <meta name="supabase-url" content="{{ supabase_url }}">
   <meta name="supabase-anon-key" content="{{ supabase_anon_key }}">
   <title>{% block title %}派對房{% endblock %}</title>
+  {# 房間頁面（主持、玩家、大螢幕）是私人的，不給搜尋引擎收錄；首頁與玩法說明頁會覆寫成可收錄 #}
+  <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
+  {% block seo %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {# 粉圓體（標題、按鈕）、Noto Sans TC（內文）、Caveat（號碼、分數） #}

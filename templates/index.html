@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% set page_title = "派對房｜免費聖誕交換禮物＋派對破冰遊戲（手機掃 QR 就能玩）" %}
+{% set page_desc = site_desc %}
+{% set page_path = "/" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}{% include "_seo_head.html" %}{% endblock %}
 {% block body_class %}home{% endblock %}
 {% block content %}
 <main class="wrap">
@@ -46,6 +52,18 @@
     <button id="create-room" class="btn big" type="button">開新派對</button>
   </section>
   <p id="msg" class="error" role="alert"></p>
+
+  <section class="home-about" aria-labelledby="about-title">
+    <h2 id="about-title">派對房是什麼？</h2>
+    <p>{{ site_desc }}</p>
+    <ol class="home-steps">
+      <li><strong>主持人開房</strong>，一台電腦或電視當大螢幕</li>
+      <li><strong>大家掃 QR 入場</strong>：選頭像、簽名、答 3 個小問題</li>
+      <li><strong>玩破冰遊戲</strong>拿分數，分數高的先選禮物</li>
+      <li><strong>交換禮物大戰</strong>：拆禮物、出道具卡搶禮物，最後頒獎</li>
+    </ol>
+    <p><a href="/how-to-play">看完整玩法說明與常見問題 →</a></p>
+  </section>
 </main>
 {% endblock %}
 {% block scripts %}
