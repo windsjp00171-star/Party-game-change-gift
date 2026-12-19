@@ -24,6 +24,8 @@ class Config:
     SUPABASE_SERVICE_KEY = _env("SUPABASE_SERVICE_KEY")
     SUPABASE_ANON_KEY = _env("SUPABASE_ANON_KEY")
     PUBLIC_BASE_URL = _env("PUBLIC_BASE_URL").rstrip("/")
+    # Google Search Console 的 HTML 標記驗證碼（只填 content 的值）；不填就不輸出
+    GOOGLE_SITE_VERIFICATION = _env("GOOGLE_SITE_VERIFICATION")
 
     # CSRF：只用 Flask-WTF 一套。token 不設時效，否則派對進行一小時後所有送出都會失敗。
     WTF_CSRF_TIME_LIMIT = None

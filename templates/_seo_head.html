@@ -1,5 +1,6 @@
 {# 首頁與玩法說明頁的搜尋／AI 引用資訊。參數：page_title、page_desc、page_path；ld 由 routes/pages.py 組好 #}
-<meta name="description" content="{{ page_desc }}">
+{% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">
+{% endif %}<meta name="description" content="{{ page_desc }}">
 <link rel="canonical" href="{{ site_url }}{{ page_path }}">
 <link rel="alternate" type="text/markdown" href="{{ site_url }}/llms.txt" title="派對房網站摘要（給 AI 助理）">
 <meta property="og:type" content="website">
