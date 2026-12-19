@@ -4,20 +4,56 @@
 打交道的程式碼都集中在這個檔案。
 """
 import logging
+import time
 
+import httpx
 import requests
 from supabase import Client, create_client
+from supabase.lib.client_options import SyncClientOptions
 
 from config import Config
 
 log = logging.getLogger(__name__)
 
+
+def _http_client() -> httpx.Client:
+    """給 Supabase 用的 HTTP 連線設定。
+
+    supabase-py 預設用 HTTP/2，gunicorn 的多個執行緒會共用同一條連線；那條連線一被
+    Supabase 端關掉（閒置或 GOAWAY），同時在跑的請求會一起失敗
+    （httpx.RemoteProtocolError: Server disconnected），派對中就會出現 500、資料寫到一半。
+    改用 HTTP/1.1：每個請求各用一條連線；閒置超過 15 秒的連線不再重用，避免拿到已被關掉的連線；
+    連線階段失敗（請求還沒送出）自動重試 2 次。
+    """
+    limits = httpx.Limits(max_connections=20, max_keepalive_connections=10, keepalive_expiry=15)
+    transport = httpx.HTTPTransport(http2=False, retries=2, limits=limits)
+    return httpx.Client(transport=transport, timeout=httpx.Timeout(10.0, connect=5.0), follow_redirects=True)
+
+
 supabase: Client | None = None
 if Config.SUPABASE_URL and Config.SUPABASE_SERVICE_KEY:
     # 用 service key：繞過 RLS，只有伺服器端持有
-    supabase = create_client(Config.SUPABASE_URL, Config.SUPABASE_SERVICE_KEY)
+    supabase = create_client(
+        Config.SUPABASE_URL, Config.SUPABASE_SERVICE_KEY, options=SyncClientOptions(httpx_client=_http_client())
+    )
 else:
     log.warning("SUPABASE_URL / SUPABASE_SERVICE_KEY 未設定，資料庫功能無法使用")
+
+
+def retry_transient(fn, attempts: int = 3, delay: float = 0.3):
+    """遇到暫時性的網路錯誤就重做 fn，最多 attempts 次。
+
+    只能包「重做也不會出錯」的動作（例如把欄位設成固定值、用固定 id 的 upsert），
+    不能包加分、新增道具卡這類重做會重複的動作。
+    """
+    for i in range(attempts):
+        try:
+            return fn()
+        except httpx.TransportError as exc:
+            if i == attempts - 1:
+                raise
+            log.warning("Supabase 連線中斷，第 %d 次重試：%s", i + 1, exc)
+            time.sleep(delay * (i + 1))
 
 
 def room_topic(code: str) -> str:

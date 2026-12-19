@@ -3,6 +3,7 @@ import copy
 import uuid
 from datetime import datetime, timedelta, timezone
 
+import httpx
 from postgrest.exceptions import APIError
 
 UNIQUE = {
@@ -65,6 +66,11 @@ class _Query:
         self.op, self.payload = "update", payload
         return self
 
+    def upsert(self, payload, on_conflict="", ignore_duplicates=False):
+        assert on_conflict == "id" and ignore_duplicates, "目前只模擬「id 重複就略過」的 upsert"
+        self.op, self.payload = "upsert_ignore", payload
+        return self
+
     def eq(self, col, val):
         self.filters.append(lambda r: r.get(col) == val)
         return self
@@ -86,7 +92,22 @@ class _Query:
 
     def execute(self):
         self.db.calls.append((self.table, self.op))
+        if (self.table, self.op) in self.db.fail_once:
+            # 模擬 Supabase 連線中途被關掉：這次請求沒有生效
+            self.db.fail_once.remove((self.table, self.op))
+            raise httpx.RemoteProtocolError("Server disconnected")
         rows = self.db.tables.setdefault(self.table, [])
+        if self.op == "upsert_ignore":
+            payloads = self.payload if isinstance(self.payload, list) else [self.payload]
+            new = []
+            for p in payloads:
+                if any(r.get("id") == p.get("id") for r in rows):
+                    continue
+                row = _defaults(self.table)
+                row.update(copy.deepcopy(p))
+                new.append(row)
+            rows.extend(new)
+            return _Result(copy.deepcopy(new))
         if self.op == "insert":
             payloads = self.payload if isinstance(self.payload, list) else [self.payload]
             new = []
@@ -144,6 +165,7 @@ class FakeSupabase:
         self.tables = {}
         self.calls = []
         self.before_update = []  # 測試用：在下一次 update 執行前插入動作（模擬同時寫入）
+        self.fail_once = []  # 測試用：(表名, 動作) 下一次執行時丟出連線中斷錯誤
 
     def table(self, name):
         return _Query(self, name)
