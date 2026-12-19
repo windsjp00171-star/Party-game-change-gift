@@ -21,7 +21,7 @@ import random
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from db import supabase
+from db import retry_transient, supabase
 from engine import lobby, settings
 from engine.plan import Plan
 from engine.rooms import RoomError
@@ -65,7 +65,8 @@ def _update_gift(gift_id: str, fields: dict) -> None:
 
 
 def _event(room: dict, event_id: str, kind: str, actor=None, gift_id=None, target=None, data=None) -> None:
-    supabase.table("gift_events").insert(
+    """記一筆交換事件。用固定 event_id 的 upsert：連線中斷重做時不會多記一筆。"""
+    supabase.table("gift_events").upsert(
         {
             "id": event_id,
             "room_id": room["id"],
@@ -74,7 +75,9 @@ def _event(room: dict, event_id: str, kind: str, actor=None, gift_id=None, targe
             "gift_id": gift_id,
             "target_player_id": target,
             "data": data or {},
-        }
+        },
+        on_conflict="id",
+        ignore_duplicates=True,
     ).execute()
 
 
@@ -213,6 +216,15 @@ BLOCKED = "blocked"
 LEAVE = "leave"
 
 
+def _retrying(after):
+    """狀態已經推進後才執行的副作用（改禮物持有人、標記已拆、記事件）。
+
+    這些動作重做也不會出錯，所以連線中斷時整組重做，避免畫面顯示已推進、資料卻只寫了一半
+    （例如禮物停在「拆禮物中」、最後沒有持有人）。
+    """
+    return lambda rm: retry_transient(lambda: after(rm))
+
+
 def plan_next(room: dict, players: list[dict], trigger: str):
     """主持人主按鈕或倒數到期時的下一步。回傳 Plan、BLOCKED（現在不能按）或 LEAVE（換到下一個階段）。"""
     data = room.get("phase_data") or {}
@@ -227,12 +239,14 @@ def plan_next(room: dict, players: list[dict], trigger: str):
         new = {**data, "step": "card_window", "seconds": secs,
                "deadline": (_now() + timedelta(seconds=secs)).isoformat()}
 
+        open_event_id = str(uuid.uuid4())
+
         def opened(rm):
             _update_gift(gift_id, {"opened": True})
-            _event(rm, str(uuid.uuid4()), "open", actor=data["actor_player_id"], gift_id=gift_id,
+            _event(rm, open_event_id, "open", actor=data["actor_player_id"], gift_id=gift_id,
                    data={"number": data["gift_number"]})
 
-        return Plan(MODULE, new, after=opened)
+        return Plan(MODULE, new, after=_retrying(opened))
     if step in ("card_window", "resolving"):
         if step == "resolving" and data.get("from_last_chance"):
             return Plan(MODULE, {**data, "step": "done", "deadline": None})
@@ -296,7 +310,7 @@ def plan_pick(room: dict, number, by_player: dict | None = None) -> Plan:
         _update_gift(gift["id"], {"holder_player_id": actor})
         _event(rm, event_id, "pick", actor=actor, gift_id=gift["id"], data={"number": gift["number"]})
 
-    return Plan(MODULE, new, after=after)
+    return Plan(MODULE, new, after=_retrying(after))
 
 
 # ---------- 出卡 ----------
@@ -466,7 +480,7 @@ def plan_card(room: dict, player: dict, body: dict, players: list[dict]) -> Plan
         ev_data = {**event.get("data", {}), "card": kind_name}
         _event(rm, event_id, kind_name, actor=pid, gift_id=event.get("gift_id"), target=event.get("target"), data=ev_data)
 
-    return Plan(MODULE, new, after=after)
+    return Plan(MODULE, new, after=_retrying(after))
 
 
 # ---------- 撤回 ----------
@@ -493,14 +507,16 @@ def plan_undo(room: dict) -> Plan:
         secs = _params(room)[key]
         prev["deadline"] = (_now() + timedelta(seconds=secs)).isoformat()
 
+    undo_event_id = str(uuid.uuid4())
+
     def after(rm):
         for g in entry["gifts"]:
             _update_gift(g["id"], {f: g[f] for f in GIFT_FIELDS})
         if entry.get("card_id"):
             supabase.table("cards").update({"used_at": None}).eq("id", entry["card_id"]).execute()
-        _event(rm, str(uuid.uuid4()), "undo", data={"undoes": entry["event_id"]})
+        _event(rm, undo_event_id, "undo", data={"undoes": entry["event_id"]})
 
-    return Plan(MODULE, prev, after=after)
+    return Plan(MODULE, prev, after=_retrying(after))
 
 
 # ---------- 給畫面的資料 ----------
