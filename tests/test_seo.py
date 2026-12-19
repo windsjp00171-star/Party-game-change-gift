@@ -38,3 +38,11 @@ def test_robots_sitemap_llms(client):
     assert "/how-to-play" in client.get("/sitemap.xml").get_data(as_text=True)
     llms = client.get("/llms.txt")
     assert llms.mimetype == "text/markdown" and "# 派對房" in llms.get_data(as_text=True)
+
+
+def test_google_site_verification_meta(client, monkeypatch):
+    from routes import pages
+    assert "google-site-verification" not in client.get("/").get_data(as_text=True)  # 沒設就不輸出
+    monkeypatch.setattr(pages.Config, "GOOGLE_SITE_VERIFICATION", "abc123")
+    for path in ("/", "/how-to-play"):
+        assert '<meta name="google-site-verification" content="abc123">' in client.get(path).get_data(as_text=True)

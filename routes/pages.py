@@ -44,7 +44,8 @@ def _seo(extra_ld: list | None = None) -> dict:
         "@type": "FAQPage",
         "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in faq],
     }
-    return {"site_url": base, "faq": faq, "site_desc": SITE_DESC, "ld": [app_ld, faq_ld] + (extra_ld or [])}
+    return {"site_url": base, "faq": faq, "site_desc": SITE_DESC, "ld": [app_ld, faq_ld] + (extra_ld or []),
+            "google_site_verification": Config.GOOGLE_SITE_VERIFICATION}
 
 
 @bp.get("/")
